@@ -1,0 +1,25 @@
+Scenario,Model,Test N-RMSE,SD,MAE (deg C),vs earlier tuned RF (0.2002) %,RSMix-uniform vs this: paired p,Params,vs earlier tuned RF (0.2014) %,vs earlier tuned RF (0.2003) %
+"S1: 7 days, basic",RLinear,0.1959,0.0009,1.484,-2.2,0.0324,145296,,
+"S1: 7 days, basic",RSMix-noPRS,0.1977,0.0005,1.508,-1.2,0.0396,302853,,
+"S1: 7 days, basic",DLinear,0.1986,0.0007,1.544,-0.8,0.0422,290592,,
+"S1: 7 days, basic",RSMix-H,0.1987,0.0044,1.514,-0.7,0.0418,317095,,
+"S1: 7 days, basic",PRS-only,0.2421,0.0095,1.66,20.9,0.5047,13345,,
+"S1: 7 days, basic",RSMix-F,0.2456,0.0409,1.646,22.7,0.4592,316231,,
+"S1: 7 days, basic",RSMix-uniform,0.2466,0.0403,1.651,23.2,,316231,,
+"S1: 7 days, basic",SeasonalNaive,0.2632,0.0,2.075,31.5,0.4725,0,,
+"S2: 7 days, + calendar",RLinear,0.1959,0.0009,1.484,,0.024,145296,-2.7,
+"S2: 7 days, + calendar",RSMix-noPRS,0.1977,0.0005,1.508,,0.0337,302853,-1.8,
+"S2: 7 days, + calendar",DLinear,0.1986,0.0007,1.544,,0.0375,290592,-1.4,
+"S2: 7 days, + calendar",RSMix-H,0.1998,0.004,1.538,,0.0432,317580,-0.8,
+"S2: 7 days, + calendar",RSMix-F,0.2254,0.0138,1.626,,0.1405,316716,11.9,
+"S2: 7 days, + calendar",RSMix-uniform,0.2294,0.0176,1.64,,,316716,13.9,
+"S2: 7 days, + calendar",SeasonalNaive,0.2632,0.0,2.075,,0.0308,0,30.7,
+"S2: 7 days, + calendar",PRS-only,0.3449,0.0887,1.933,,0.0616,13830,71.3,
+"S3: 1 day, + calendar",RSMix-noPRS,0.1939,0.0002,1.449,,0.1887,33010,,-3.2
+"S3: 1 day, + calendar",RLinear,0.1945,0.0002,1.45,,0.2034,20880,,-2.9
+"S3: 1 day, + calendar",DLinear,0.1949,0.0001,1.466,,0.2166,41760,,-2.7
+"S3: 1 day, + calendar",RSMix-H,0.2057,0.001,1.566,,0.7184,47561,,2.7
+"S3: 1 day, + calendar",RSMix-uniform,0.2099,0.011,1.526,,,47129,,4.8
+"S3: 1 day, + calendar",SeasonalNaive,0.2632,0.0,2.075,,0.0002,0,,31.4
+"S3: 1 day, + calendar",RSMix-F,0.3009,0.1101,1.755,,0.149,47129,,50.2
+"S3: 1 day, + calendar",PRS-only,0.4326,0.1582,1.96,,0.2723,14086,,116.0

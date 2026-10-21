@@ -1,0 +1,4 @@
+Scenario,Default,Robust-tuned (200 trials),Tuned vs default %,p (tuned vs default),Tuned without physics,"p (physics, tuned)"
+"S1: 7 days, basic",0.1089,0.1077,-1.1,0.4126,0.1228,0.0002
+"S2: 7 days, + calendar",0.1167,0.1112,-4.8,0.0374,0.1242,0.0025
+"S3: 1 day, + calendar",0.1103,0.1129,2.3,0.1734,0.1239,0.0402

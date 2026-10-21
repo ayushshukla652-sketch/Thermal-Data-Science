@@ -1,0 +1,103 @@
+# Data-Centre Temperature Forecasting (24 hours ahead)
+
+Forecast the temperature of a data centre cooling system for the next 24 hours (15-minute steps on the
+Kula data, 10-minute steps on the Melbourne data). The project has three parts:
+
+1. **Replication** of Kula et al. (2025) on its own public data: TiDE, TSMixer, XGBoost, three scenarios,
+   Optuna tuning, daily retraining over 53 test days.
+2. **New data centres**: the same protocol on two University of Melbourne research-cloud datasets
+   (Ilager et al., 2023), with Random Forest and AutoARIMA added.
+3. **RSMix**, our own forecaster: a small equal-weight team of linear "pattern" forecasters, a
+   "repeat yesterday" forecaster and a physics-based relaxation forecaster, with variants H and F.
+
+The slides in `docs/forecasting_results_FINAL.pptx` summarise everything for a non-technical audience.
+
+## Repository layout
+
+| Folder | What is in it |
+|---|---|
+| `paper_replication/` | Tuning with 7- and 14-day validation, exact re-run of the best settings, and two small experiments (`simple_check.py`, `novel_hybrid_kula.py`) on Kula's data |
+| `new_data_centres/` | Analysis of the Melbourne results (tables, figures, test of the paper's claims) and a results viewer |
+| `rsmix/` | RSMix model and experiment pipeline, speed benchmark, and `make_long_helper.py` (adds a 10- or 14-day look-back helper) |
+| `experiments/` | `standalone_forecaster.py` (ridge model that runs on the raw Kula file and saves predictions and timing) and `hybrid_tide_tsm_xgb.py` (combines saved forecasts) |
+| `docs/` | Final results deck, RSMix executive deck, RSMix technical report |
+| `reported_results/` | Small result tables, selected settings and figures behind the slides |
+| `data/` | Where the data goes (not stored in Git, see `data/README.md`) |
+
+## Key results (test N-RMSE, lower is better)
+
+**Kula's data, 53 test days**
+
+| | S1 | S2 | S3 |
+|---|---|---|---|
+| Paper, best model | 0.132 | 0.132 | 0.127 |
+| Our tuned TiDE / TSMixer / XGBoost, best | 0.1014 | 0.1037 | 0.1064 |
+| RSMix-H | 0.1085 | 0.1107 | 0.1090 |
+| RLinear (plain linear model) | 0.1207 | 0.1207 | 0.1219 |
+| Same as yesterday | 0.1757 | 0.1757 | 0.1757 |
+
+Our tuned models are 21.8% below the paper on average (0.1084 against 0.1387) and reproduced exactly (0.00%)
+when re-run from the saved settings. RSMix-H is 14-18% below the paper, 2.5-7% above our best tuned models,
+and a second full run reproduced every number exactly.
+
+**Melbourne data centres** (lowest N-RMSE of the five methods, our scoring)
+
+| | S1 | S2 | S3 |
+|---|---|---|---|
+| Data centre 1 (inlet air) | 0.1275 | 0.1273 | 0.1259 |
+| Data centre 2 (CPU) | 0.2002 | 0.2014 | 0.2003 |
+
+## Setup
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+A CUDA GPU is strongly recommended for TiDE, TSMixer and RSMix.
+
+## Running (the commands we used)
+
+The scripts were written to run from one working folder that holds the data and the shared pipeline
+file. Copy the script you want to run into that folder (or copy `cuda_opt_code_val.py` next to it).
+
+```
+python reproduce_kula_best.py                                   # exact re-run of the saved best settings
+python paper_data2_analysis.py --out results_refined --dest paper2_analysis_refined
+python rsmix_final.py prob1.csv --protocol kula --seeds 0 1 2 3 4
+python run_all_final.py                                         # the full RSMix pipeline (about 1 hour on 24 cores)
+python compute_benchmark.py --tuned_dir results_cuda_val14_100trials   # speed test: run it alone on a quiet PC
+python standalone_forecaster.py                                 # raw file in, predictions, accuracy and timing out
+python hybrid_tide_tsm_xgb.py                                   # needs the saved forecasts of the tuned models
+python make_long_helper.py                                      # writes rsmix_long.py (scenarios 4 and 5)
+```
+Every script lists its options in the header comment at the top of the file.
+
+## Not in this repository yet
+
+Two files were not available when the repository was assembled. Copy them in from the working folder:
+
+- `cuda_opt_code_val.py` into `paper_replication/` (the shared pipeline used by `reproduce_kula_best.py`,
+  `simple_check.py`, `novel_hybrid_kula.py` and `cuda_opt_multival.py`)
+- `dc_temperature_forecast3.py` into `new_data_centres/` (the pipeline that produced the Melbourne results)
+
+## Status and limitations
+
+- One run per result for the tuned TiDE / TSMixer / XGBoost models.
+- The Kula data was retrained daily, the Melbourne data weekly.
+- Random Forest and AutoARIMA on the Melbourne data come from the first (standard-training) run.
+- RSMix and our tuned models are scored slightly differently on the Melbourne data (RSMix removes glitch
+  readings, ours does not), so gaps under about 2% there are not reliable.
+- The RSMix speed benchmark is still being run. RSMix updates yesterday's model each day while the tuned models
+  are refitted from scratch, so earlier timing figures are not like-for-like and are not reported here.
+- The final RSMix design (variant H) was chosen after seeing test results. The next step is a shadow pilot on
+  NPCI data.
+- `simple_check.py`, `novel_hybrid_kula.py`, `standalone_forecaster.py` and `hybrid_tide_tsm_xgb.py` have been
+  tested only on stand-in data; results on the real data are pending.
+
+## References
+
+1. Kula et al. (2025). Modelling the Temperature of a Data Centre Cooling System Using Machine Learning Methods. *Energies* 18, 2581.
+2. Ilager, Toosi, Jha, Brandic, Buyya (2023). A Data-driven Analysis of a Cloud Data Center: Statistical Characterization of Workload, Energy and Temperature. *Proc. 16th IEEE/ACM UCC 2023*. Dataset: https://zenodo.org/records/10069402
+3. Bernstein (1929). Sur les fonctions absolument monotones. *Acta Mathematica* 52, 1-66.
+4. Ni et al. (2024). Mixture-of-Linear-Experts for long-term time series forecasting. *AISTATS*.

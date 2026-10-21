@@ -1,0 +1,16 @@
+# Unpinned on purpose: run `pip freeze > requirements-lock.txt` on the machine that produced the results.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+openpyxl
+psutil
+requests
+torch
+pytorch-lightning
+darts
+optuna
+xgboost
+lightgbm
+statsforecast

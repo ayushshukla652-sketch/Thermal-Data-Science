@@ -1,0 +1,34 @@
+# ---- data (large or licensed: download it yourself, see data/README.md)
+data/*
+!data/README.md
+prob1.csv
+dataset*_combined*.csv
+*.zip
+
+# ---- run outputs and caches
+results*/
+FINAL_RESULTS*/
+FINAL_RUN_*/
+COMPUTE_RESULTS/
+repro_check/
+hybrid_results/
+forecaster_results/
+long_history_results/
+paper2_analysis*/
+lightning_logs/
+checkpoints/
+*.db
+*.pt
+*.ckpt
+*.pkl
+*.log
+*.out
+
+# ---- python / editor
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.idea/

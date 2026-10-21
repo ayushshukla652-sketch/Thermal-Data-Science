@@ -1,0 +1,25 @@
+{
+  "scenario": 2,
+  "chosen_per_setting": {
+    "lr": 0.0001,
+    "depth": 1,
+    "hid": 32,
+    "epochs": 15,
+    "act": "gelu",
+    "n_grid": 12
+  },
+  "final_name": "single:lr",
+  "final_settings": {
+    "lr": 0.0001,
+    "depth": 1,
+    "hid": 32,
+    "epochs": 100,
+    "act": "gelu",
+    "n_grid": 12
+  },
+  "validation": {
+    "combined": 0.1284208744764328,
+    "single:lr": 0.11934999004006386,
+    "defaults": 0.12114521116018295
+  }
+}

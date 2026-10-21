@@ -1,0 +1,31 @@
+Scenario,Model,Test N-RMSE,SD (seeds),vs paper %,vs tuned best %,RSMix-uniform vs this: paired p,RSMix wins (days),Params
+"S1: 7 days, basic",RSMix-H,0.1185,0.0013,-10.2,16.9,0.1551,22/53,148805
+"S1: 7 days, basic",RSMix-F,0.119,0.0007,-9.8,17.4,0.0396,24/53,148229
+"S1: 7 days, basic",RSMix-uniform,0.1195,0.0007,-9.4,17.9,,,148229
+"S1: 7 days, basic",RLinear,0.1207,0.0006,-8.6,19.0,0.7545,32/53,64608
+"S1: 7 days, basic",RSMix-noPRS,0.1224,0.0028,-7.2,20.8,0.4543,29/53,138213
+"S1: 7 days, basic",RSMix,0.1238,0.0022,-6.2,22.1,0.0731,28/53,148229
+"S1: 7 days, basic",DLinear,0.127,0.0025,-3.8,25.3,0.0501,35/53,129216
+"S1: 7 days, basic",PRS-only,0.1379,0.0008,4.4,36.0,0.0,39/53,9983
+"S1: 7 days, basic",Fourier-only,0.1568,0.0,18.8,54.7,0.0,44/53,384
+"S1: 7 days, basic",SeasonalNaive,0.1757,0.0,33.1,73.3,0.0,51/53,0
+"S2: 7 days, + calendar",RSMix-F,0.1145,0.0005,-13.2,10.4,0.044,22/53,148714
+"S2: 7 days, + calendar",RSMix-uniform,0.1151,0.0008,-12.8,10.9,,,148714
+"S2: 7 days, + calendar",RSMix-H,0.1157,0.0007,-12.4,11.5,0.5773,33/53,149290
+"S2: 7 days, + calendar",RSMix,0.1199,0.0022,-9.2,15.6,0.017,37/53,148714
+"S2: 7 days, + calendar",RLinear,0.1207,0.0006,-8.6,16.4,0.1268,32/53,64608
+"S2: 7 days, + calendar",RSMix-noPRS,0.1224,0.0028,-7.2,18.1,0.05,35/53,138213
+"S2: 7 days, + calendar",DLinear,0.127,0.0025,-3.8,22.5,0.0012,36/53,129216
+"S2: 7 days, + calendar",PRS-only,0.1405,0.0018,6.4,35.5,0.0,47/53,10468
+"S2: 7 days, + calendar",Fourier-only,0.1568,0.0,18.8,51.2,0.0,46/53,384
+"S2: 7 days, + calendar",SeasonalNaive,0.1757,0.0,33.1,69.5,0.0,51/53,0
+"S3: 1 day, + calendar",RSMix-H,0.1181,0.0003,-7.0,11.0,0.1073,19/53,28807
+"S3: 1 day, + calendar",RSMix-uniform,0.1196,0.0007,-5.8,12.5,,,28519
+"S3: 1 day, + calendar",RSMix-F,0.1198,0.0008,-5.7,12.6,0.6448,33/53,28519
+"S3: 1 day, + calendar",RSMix,0.1199,0.0008,-5.6,12.7,0.8151,24/53,28519
+"S3: 1 day, + calendar",RLinear,0.1219,0.0002,-4.0,14.5,0.5241,28/53,9312
+"S3: 1 day, + calendar",RSMix-noPRS,0.1223,0.0004,-3.7,14.9,0.4199,27/53,18018
+"S3: 1 day, + calendar",DLinear,0.1252,0.0016,-1.4,17.6,0.3147,27/53,18624
+"S3: 1 day, + calendar",PRS-only,0.1364,0.0022,7.4,28.2,0.0,41/53,10468
+"S3: 1 day, + calendar",Fourier-only,0.1597,0.0,25.7,50.1,0.0,48/53,384
+"S3: 1 day, + calendar",SeasonalNaive,0.1757,0.0,38.4,65.2,0.0,52/53,0

@@ -1,0 +1,25 @@
+{
+  "scenario": 1,
+  "chosen_per_setting": {
+    "lr": 0.001,
+    "depth": 1,
+    "hid": 256,
+    "epochs": 5,
+    "act": "tanh",
+    "n_grid": 12
+  },
+  "final_name": "single:act",
+  "final_settings": {
+    "lr": 0.001,
+    "depth": 1,
+    "hid": 32,
+    "epochs": 100,
+    "act": "tanh",
+    "n_grid": 12
+  },
+  "validation": {
+    "combined": 0.12228989601135254,
+    "single:act": 0.1215074434876442,
+    "defaults": 0.124788798391819
+  }
+}

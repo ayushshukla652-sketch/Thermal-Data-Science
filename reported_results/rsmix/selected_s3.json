@@ -1,0 +1,25 @@
+{
+  "scenario": 3,
+  "chosen_per_setting": {
+    "lr": 0.003,
+    "depth": 3,
+    "hid": 128,
+    "epochs": 15,
+    "act": "tanh",
+    "n_grid": 12
+  },
+  "final_name": "single:depth",
+  "final_settings": {
+    "lr": 0.001,
+    "depth": 3,
+    "hid": 32,
+    "epochs": 100,
+    "act": "gelu",
+    "n_grid": 12
+  },
+  "validation": {
+    "combined": 0.13413327932357788,
+    "single:depth": 0.12397803738713264,
+    "defaults": 0.1276468113064766
+  }
+}

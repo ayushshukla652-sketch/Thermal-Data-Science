@@ -1,0 +1,7 @@
+Scenario,Model,Test N-RMSE,Default-settings N-RMSE,Change %,Seconds per run
+"S1: 7 days, basic","RSMix-H (tanh, 15 ep)",0.1085,0.1085,0.0,66.3
+"S1: 7 days, basic","RSMix-uniform (tanh, 15 ep)",0.1078,0.1088,-0.9,66.7
+"S2: 7 days, + calendar","RSMix-H (tanh, 15 ep)",0.1107,0.1107,0.0,64.8
+"S2: 7 days, + calendar","RSMix-uniform (tanh, 15 ep)",0.1115,0.1148,-2.9,67.4
+"S3: 1 day, + calendar","RSMix-H (tanh, 15 ep)",0.109,0.109,-0.0,67.0
+"S3: 1 day, + calendar","RSMix-uniform (tanh, 15 ep)",0.1079,0.1114,-3.2,64.3
