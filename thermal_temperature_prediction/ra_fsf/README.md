@@ -1,0 +1,11 @@
+# RA-FSF family (v1-v10), 7 Dec 2026
+
+Single, non-ensemble refinement of LS-FSF: a multi-output ridge on inputs measured relative to the recent level that
+predicts the daily level change and the 96-step FSF shape residual; recency weights; validation-only selection on rolling
+7-day blocks with a gate against plain FSF-0; v8+ adds an initial-condition anchor for the first hours; v10 adds a 48-h raw lookback.
+All results past data only; settings chosen on validation, test scored once. Metric: N-RMSE (mean daily RMSE / dataset sigma).
+
+- `code/`: one file per version (`ra_fsf.py` = v1, `ra2_fsf.py` ... `ra10_fsf.py`), `hist_fsf.py` (history-length sweep copy of v10),
+  `rank_table.py` (rank vs all models), `horizon_split.py`, `dm_ra.py` (Diebold-Mariano, Holm), `ra_report_data.py`.
+- `results/`: per-version result tables (`ra<N>_fsf.csv`), accuracy / N-RMSE table, horizon split, significance table.
+- No version is first in most settings; v10 has the lowest mean N-RMSE over 18 settings (0.2820), see the report.
