@@ -10,3 +10,4 @@ All results past data only; settings chosen on validation, test scored once. Met
 - `tables/`: per-version result tables (`ra<N>_fsf.csv`), accuracy / N-RMSE table, horizon split, significance table.
 - No version is first in most settings; v10 has the lowest mean N-RMSE over 18 settings (0.2820), see the report.
 - History-length sweep of v10 (`tables/hist_sweep_table.csv`, N-RMSE with only the last 30 / 90 / 365 days or all history): mean 0.2953 / 0.2845 / 0.2821 / 0.2820.
+- v11 (7 Dec): v10 + piecewise-linear (hinge) nonlinear option for the level/shape ridge heads. The validation gate chose it in 0 of 18 settings, so v11 = v10 exactly (`tables/ra11_fsf.csv`). `diag_lgb_gap.py`: LightGBM's lead on DC2 S3 / Frontier S3 is in the daily level and comes from a few days (top 10 % of days carry 78 % / 98 % of the gap).
