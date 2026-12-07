@@ -7,5 +7,6 @@ All results past data only; settings chosen on validation, test scored once. Met
 
 - `code/`: one file per version (`ra_fsf.py` = v1, `ra2_fsf.py` ... `ra10_fsf.py`), `hist_fsf.py` (history-length sweep copy of v10),
   `rank_table.py` (rank vs all models), `horizon_split.py`, `dm_ra.py` (Diebold-Mariano, Holm), `ra_report_data.py`.
-- `results/`: per-version result tables (`ra<N>_fsf.csv`), accuracy / N-RMSE table, horizon split, significance table.
+- `tables/`: per-version result tables (`ra<N>_fsf.csv`), accuracy / N-RMSE table, horizon split, significance table.
 - No version is first in most settings; v10 has the lowest mean N-RMSE over 18 settings (0.2820), see the report.
+- History-length sweep of v10 (`tables/hist_sweep_table.csv`, N-RMSE with only the last 30 / 90 / 365 days or all history): mean 0.2953 / 0.2845 / 0.2821 / 0.2820.
