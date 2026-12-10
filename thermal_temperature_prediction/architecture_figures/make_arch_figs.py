@@ -109,7 +109,7 @@ def lsfsf():
     F.box(7.5, 4.2, 3.4, 0.9, "Ridge", C["lin"]); up(F, 7.5, 3.0, 3.75)
     F.box(7.5, 5.4, 3.0, 0.5, "level change  L̂", C["mix"], fs=7.6); up(F, 7.5, 4.65, 5.15)
     F.line([5, 5], [1.15, 1.4]); F.line([2.6, 7.5], [1.4, 1.4]); F.arr(2.6, 1.4, 2.6, 1.8); F.arr(7.5, 1.4, 7.5, 1.8)
-    F.a.text(2.6, 6.1, "shape head", fontsize=8.2, ha="center", fontweight="bold"); F.a.text(7.5, 6.1, "level head", fontsize=8.2, ha="center", fontweight="bold")
+    F.a.text(1.5, 6.1, "shape head", fontsize=8.2, ha="center", fontweight="bold"); F.a.text(8.5, 6.1, "level head", fontsize=8.2, ha="center", fontweight="bold")
     F.plus(5, 7.8); F.line([2.6, 2.6], [5.65, 7.8]); F.arr(2.6, 7.8, 4.74, 7.8); F.line([7.5, 7.5], [5.65, 7.8]); F.arr(7.5, 7.8, 5.26, 7.8)
     F.box(5, 9.2, 3.4, 0.7, "+ last reading y(t0−1)", C["mix"]); F.arr(5, 8.06, 5, 8.85)
     F.box(5, 10.6, 4.2, 0.8, "y(t0+h) = y(t0−1) + L̂ + s(h)", C["out"]); F.arr(5, 9.55, 5, 10.2)
