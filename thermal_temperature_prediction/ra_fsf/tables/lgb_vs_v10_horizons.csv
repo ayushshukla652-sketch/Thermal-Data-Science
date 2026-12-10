@@ -15,6 +15,17 @@ horizon,dataset,scenario,LightGBM_nrmse,RA_FSF_v10_nrmse,days,v10_ahead
 48h,m100,S2,0.2625,0.2521,146,True
 48h,m100,S3,0.2569,0.2524,146,True
 7d,a2,S1,0.8109,0.8162,63,False
+7d,a2,S2,0.8214,0.8209,63,True
+7d,a2,S3,0.8898,0.8099,63,True
 7d,dc1,S1,0.5175,0.3644,38,True
 7d,dc1,S2,0.4675,0.3916,38,True
 7d,dc1,S3,0.4943,0.3591,38,True
+7d,dc2,S1,0.2156,0.3686,16,False
+7d,dc2,S2,0.2082,0.3727,16,False
+7d,dc2,S3,0.1807,0.2554,16,False
+7d,frontier,S1,0.6208,0.6149,53,True
+7d,frontier,S2,0.6203,0.616,53,True
+7d,frontier,S3,0.6306,0.6281,53,True
+7d,m100,S1,0.3473,0.3397,141,True
+7d,m100,S2,0.3504,0.3419,141,True
+7d,m100,S3,0.356,0.3555,141,True
