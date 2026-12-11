@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ra-fsf-v10
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: ra-fsf
+        image: YOUR_REGISTRY/ra-fsf:v10        # docker build -t YOUR_REGISTRY/ra-fsf:v10 . && docker push ...
+        command: ["python", "run_all.py"]
+        env:
+        - {name: WORKERS, value: "4"}
+        - {name: USE_GPU, value: "1"}
+        resources:
+          requests: {cpu: "4", memory: 16Gi}
+          limits:   {cpu: "4", memory: 32Gi, nvidia.com/gpu: 1}
+        volumeMounts:
+        - {name: out, mountPath: /app/fliess_exp}
+      volumes:
+      - name: out
+        persistentVolumeClaim: {claimName: ra-fsf-out}   # or replace with emptyDir and kubectl cp the results
