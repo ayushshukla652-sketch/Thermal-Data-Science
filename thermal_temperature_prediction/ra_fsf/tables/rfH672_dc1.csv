@@ -1,0 +1,4 @@
+model,dataset,scenario,horizon,test_C,nrmse,days,seconds
+RF,dc1,1,672,0.53973,0.53973,38,638.65961
+RF,dc1,2,672,0.50502,0.50502,38,489.15221
+RF,dc1,3,672,0.54593,0.54593,38,792.95801

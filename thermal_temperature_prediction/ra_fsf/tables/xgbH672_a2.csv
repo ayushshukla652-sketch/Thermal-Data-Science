@@ -1,0 +1,4 @@
+model,dataset,scenario,horizon,test_C,nrmse,days,seconds
+XGBoost,a2,1,672,0.85114,0.85114,63,860.53896
+XGBoost,a2,2,672,0.84385,0.84385,63,565.7762
+XGBoost,a2,3,672,0.85063,0.85063,63,628.80625
