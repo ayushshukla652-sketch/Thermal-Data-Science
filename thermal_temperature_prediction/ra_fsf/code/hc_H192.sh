@@ -1,0 +1,3 @@
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 RA_HOR=192 RA_TAG=H192
+cd /c/Projects/ayush.s/m100_next
+for k in kula dc1 dc2 frontier a2 m100; do /c/Users/localadmin/miniconda3/envs/paperrep/python.exe -W ignore ra10hc_fsf.py $k >> ra10hc_H192.log 2>&1; /c/Users/localadmin/miniconda3/envs/paperrep/python.exe -W ignore ra29hc_fsf.py $k >> ra29hc_H192.log 2>&1; done
