@@ -1,0 +1,4 @@
+model,dataset,scenario,horizon,test_C,nrmse,days,seconds
+XGBoost,frontier,1,192,0.54791,0.54791,58,261.06577
+XGBoost,frontier,2,192,0.54809,0.54809,58,132.9343
+XGBoost,frontier,3,192,0.54533,0.54533,58,103.19561
