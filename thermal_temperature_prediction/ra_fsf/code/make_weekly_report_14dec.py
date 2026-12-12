@@ -1,7 +1,7 @@
 """Weekly work report, 8 - 14 Dec 2026. Same format as make_weekly_report_07dec.py (A4, navy tables, numbered sections,
 printed from HTML by Edge). Only work new since the 7 Dec report. Every number is read from result files:
   fliess_exp/{ra11..ra33_fsf, ra10_fsf, accuracy_nrmse_all, accuracy_pct_all_with_kula, overall_nrmse_with_kula,
-  ra_acc_nrmse_14dec, sig_ra30, lgb_vs_v10_horizons}.csv
+  ra_acc_nrmse_14dec, sig_ra30, hor_compare_clean}.csv  (hor_compare_clean.csv from hor_compare.py: 48 h / 7 d rerun with the look-ahead fix)
 No ensembles (LSA/TOP) are shown. No version is chosen as the headline.
     C:\\Users\\localadmin\\miniconda3\\envs\\paperrep\\python.exe make_weekly_report_14dec.py"""
 import os, base64, io, subprocess, tempfile
@@ -164,15 +164,23 @@ for i, (_, r) in enumerate(nr.iterrows(), 1):
                     f"{r.Kula:.4f}", f"<b>{r.overall:.4f}</b>"])
 
 # ---------------------------------------------------------------- longer lead times (LightGBM vs v10)
-HZ = pd.read_csv(os.path.join(X, "lgb_vs_v10_horizons.csv"))
+HZ = pd.read_csv(os.path.join(X, "hor_compare_clean.csv"))
+HZC = ("v10_clean", "v29_clean", "LightGBM")
 hz_rows = []
-for ds in DSS:
+for ds in DSS + ("kula",):
     row = [SHORT[ds]]
     for h in ("48h", "7d"):
-        g = HZ[(HZ.horizon == h) & (HZ.dataset == ds)].sort_values("scenario")
-        row.append(" · ".join(f"{a:.3f}/{b:.3f}" + ("" if w else "*") for a, b, w in zip(g.RA_FSF_v10_nrmse, g.LightGBM_nrmse, g.v10_ahead)))
+        for _, r in HZ[(HZ.horizon == h) & (HZ.dataset == ds)].sort_values("scenario").iterrows():
+            a, b = r.v29_clean, r.LightGBM
+            if pd.isna(b):
+                row.append(f"{a:.3f} / –")
+            else:
+                row.append(f"<b>{a:.3f}</b> / {b:.3f}" if a < b else f"{a:.3f} / <b>{b:.3f}</b>")
     hz_rows.append(row)
-hz_n = {h: int(HZ[HZ.horizon == h].v10_ahead.sum()) for h in ("48h", "7d")}
+HZL = HZ[HZ.LightGBM.notna()]
+hz_n = {(h, c): int((HZL[HZL.horizon == h][c] < HZL[HZL.horizon == h].LightGBM).sum()) for h in ("48h", "7d") for c in ("v10_old", "v10_clean", "v29_clean")}
+hz_lgb = [f"{SHORT[r.dataset]} S{r.scenario} {r.horizon.replace('h', ' h').replace('7d', '7 d')}" for _, r in HZL.iterrows()
+          if r.LightGBM < min(r.v10_clean, r.v29_clean)]
 
 # ---------------------------------------------------------------- compute
 SEC = {v: pd.read_csv(os.path.join(X, f)).groupby("dataset").seconds.sum() for v, f in (("v10", "ra10_fsf.csv"), ("v29", "ra29_fsf.csv"), ("v30", "ra30_fsf.csv"))}
@@ -208,11 +216,12 @@ add("<ol>"
     "<li><b>What helped</b> was how the settings are chosen, not new inputs: averaging all near-tied settings (v27), a robust Huber option (v28) and "
     "re-choosing the settings every 14 test days from the weeks already past (v29, v30). The new inputs and corrections (hinge terms, analog days, "
     "pooled data, observer, Fourier features, weekly lags, reduced-rank shape) changed the mean by less than 0.1% or made it worse.</li>"
-    f"<li><b>Longer lead time:</b> RA-FSF v10 is ahead of LightGBM in {hz_n['48h']} of 15 settings at 48 h and {hz_n['7d']} of 15 at 7 days.</li>"
+    f"<li><b>Longer lead time</b> (rerun after fixing a look-ahead): RA-FSF v29 is ahead of LightGBM in {hz_n[('48h', 'v29_clean')]} of 15 settings at 48 h "
+    f"and {hz_n[('7d', 'v29_clean')]} of 15 at 7 days (v10: {hz_n[('48h', 'v10_clean')]} and {hz_n[('7d', 'v10_clean')]}).</li>"
     "<li><b>Honest limit:</b> about 30 versions have now been scored on the same test periods, so the lowest score is partly luck. "
     "The remaining gaps are within the noise of 22–147 test days, and on A2, DC2 and Frontier most of the error comes from inputs not known at midnight "
     "(7 Dec report). We have not claimed any model is best, and no headline version has been chosen.</li></ol>")
-add('<div class="box"><b>Since the last report (7 Dec):</b> RA-FSF v11–v33; LightGBM retrained at 48 h and 7 days; '
+add('<div class="box"><b>Since the last report (7 Dec):</b> RA-FSF v11–v33; LightGBM and RA-FSF v10/v29 at 48 h and 7 days; '
     'significance test against all models; a diagnosis tool that shows whether a better setting exists at all; architecture figures for all our models; '
     'a Kubernetes package (4 CPU cores + 1 H100); a search for new public datasets; clean-up of the project folder (archived, nothing deleted).</div>')
 
@@ -222,7 +231,7 @@ add(table(["Activity", "Output", "Status"], [
     ["Significance of each version against every model ahead of it (paired block bootstrap, Wilcoxon)", "sig_test.py → sig_ra*.csv (Section 5)", "Completed"],
     ["Top-2 count against outside models only and against all models", "top2_ext.py (Sections 3–4)", "Completed"],
     ["Diagnosis: score every candidate setting on validation and test (analysis only, never used to choose)", "diag_ra.py (Section 7)", "Completed"],
-    ["LightGBM retrained at 48 h and 7 days with the tuned 24-h settings; compared with RA-FSF v10", "lgb_hor.py → lgb_vs_v10_horizons.csv (Section 6)", "Completed"],
+    ["LightGBM retrained at 48 h and 7 days; RA-FSF v10 and v29 at the same lead times, with a look-ahead fix", "lgb_hor.py, gen_hor.py → hor_compare_clean.csv (Section 6)", "Completed"],
     ["Paper-style architecture diagrams for FSF-0, FSF-Obs/GB, PPR, SigMem, LS-FSF, FSF-Cell, RA-FSF, RSMix family, PRS", "architecture_figures/ (PDF, SVG, PNG)", "Completed"],
     ["Kubernetes package: RA-FSF v10 on 4 CPU cores + 1 H100 (ridge algebra on the GPU), Dockerfile, Job file", "kube_pack/ (tested on CPU)", "Completed"],
     ["Search for new public data-centre temperature datasets", "Section 8", "Completed"],
@@ -249,11 +258,15 @@ add("<p>Daily errors of v30 against every model with a lower score in the same s
 add(table(["Setting", "Test days", "Models ahead", "Closest leader: gap [95% interval]", "Significantly ahead"], sig_rows, [10, 9, 10, 46, 25], cls="sym"))
 
 add("<h2>6. Longer lead time: 48 hours and 7 days " + Rt + "</h2>")
-add("<p>LightGBM retrained to forecast 48 h and 7 days ahead (same tuned settings as at 24 h, one seed); RA-FSF v10 run at the same horizons. "
-    "Cells: RA-FSF v10 / LightGBM N-RMSE for S1 · S2 · S3; * = LightGBM lower.</p>")
-add(table(["Dataset", "48 hours", "7 days"], hz_rows, [12, 44, 44], cls="sym"))
-add(f'<p class="note">RA-FSF v10 lower in {hz_n["48h"]} / 15 settings at 48 h and {hz_n["7d"]} / 15 at 7 days. LightGBM leads on DC2 at 7 days '
-    '(only 16 test days) and on A2 S1. RF and XGBoost were not retrained at these horizons.</p>')
+add("<p>LightGBM retrained to forecast 48 h and 7 days ahead (same tuned settings as at 24 h, one seed); RA-FSF v10 and v29 run at the same lead times. "
+    "<b>Look-ahead fixed:</b> in the first v10 run (8 Dec) the targets of the last validation days reached up to 1 day (48 h) or 6 days (7 d) into the test period. "
+    "Now the validation days are moved back so that every target ends before the test starts, and v29 re-uses a test week for re-selection only after its targets are over (gen_hor.py). "
+    "Cells: RA-FSF v29 / LightGBM N-RMSE; bold = lower.</p>")
+add(table(["Dataset", "48 h · S1", "48 h · S2", "48 h · S3", "7 d · S1", "7 d · S2", "7 d · S3"], hz_rows, [10, 15, 15, 15, 15, 15, 15], cls="sym"))
+add(f'<p class="note">Lower than LightGBM: v29 in {hz_n[("48h", "v29_clean")]} / 15 settings at 48 h and {hz_n[("7d", "v29_clean")]} / 15 at 7 days; '
+    f'v10 in {hz_n[("48h", "v10_clean")]} and {hz_n[("7d", "v10_clean")]} (first run with the look-ahead: {hz_n[("48h", "v10_old")]} and {hz_n[("7d", "v10_old")]}). '
+    f'LightGBM lower than both v10 and v29 in: {", ".join(hz_lgb) if hz_lgb else "none"}. Kula has no LightGBM run at these lead times; at 7 days Kula S1–S2 had no clean '
+    'validation week, so RA-FSF keeps the plain FSF base until test weeks are over. All values: hor_compare_clean.csv. RF and XGBoost were not retrained.</p>')
 
 add("<h2>7. Ranking of all models: accuracy % and normalised error " + Rt + "</h2>")
 add("<p>Average prediction accuracy = 100 − mean(|prediction − actual| / actual) × 100 over every 15-min step, three scenarios, past data only. "
@@ -290,13 +303,13 @@ add("<ul>"
     "should be confirmed on data the versions have not seen (a later period or a new site).</li>"
     "<li><b>More information is the main lever:</b> next-day set-points, a load forecast or an event calendar (the NPCI data request) would address the part of the error "
     "that no past-only model can remove.</li>"
-    "<li><b>Longer lead time:</b> RF and XGBoost at 48 h and 7 days, and RA-FSF v29/v30 at those horizons, are still to run.</li></ul>")
+    "<li><b>Longer lead time:</b> RF and XGBoost at 48 h and 7 days, and RA-FSF v30 at those lead times, are still to run.</li></ul>")
 
 add("<h2>10. Deliverables produced</h2>")
 add(table(["File", "Description", "File", "Description"], [
     ["ra11_fsf.py … ra33_fsf.py, gen11–gen33.py", "RA-FSF versions v11–v33", "sig_test.py, sig_ra10/29/30/32.csv", "Significance tests"],
     ["top2_ext.py, rank_table.py", "Top-2 counts and ranks", "diag_ra.py, diag_ra24.py", "Candidate-setting diagnosis"],
-    ["lgb_hor.py, lgb_vs_v10_horizons.csv", "48 h and 7-day LightGBM", "ra_report_data_14dec.py", "Accuracy % of v29/v30/v32"],
+    ["lgb_hor.py, gen_hor.py, hor_compare.py", "48 h / 7-day LightGBM and RA-FSF (clean)", "ra_report_data_14dec.py", "Accuracy % of v29/v30/v32"],
     ["architecture_figures/", "Model diagrams (PDF/SVG/PNG)", "kube_pack/", "4 CPU + H100 Kubernetes package"],
     ["GitHub: thermal_temperature_prediction/ra_fsf", "code/ and tables/ for every version", "Weekly_Report_2026-12-14.pdf", "This report"],
 ], [28, 22, 28, 22]))
