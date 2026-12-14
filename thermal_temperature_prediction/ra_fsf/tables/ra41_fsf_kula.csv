@@ -1,0 +1,4 @@
+n_avg,dataset,scenario,half_life,level_alpha,shape_alpha,level_weight,shape_weight,tau_h,test_C_0_6h,val_blocks,val_C,val_fsf0_C,test_C,seconds
+4,kula,1,,100,100.0,0.0,0.5,8,0.09029,2,0.11959,0.12526,0.11646,20.0035
+5,kula,2,,100,-1000.0,0.0,0.5,8,0.08977,2,0.11798,0.1234,0.11562,20.39559
+2,kula,3,180.0,100,1000.0,0.0,1.0,2,0.09122,3,0.11567,0.12157,0.11235,13.89719

@@ -1,0 +1,4 @@
+n_avg,dataset,scenario,half_life,level_alpha,shape_alpha,level_weight,shape_weight,tau_h,test_C_0_6h,val_blocks,val_C,val_fsf0_C,test_C,seconds
+4,frontier,1,,-1000.0,1000.0,1.0,0.0,0,2.14575,11,2.40791,2.46188,2.2683,105.37327
+18,frontier,2,180.0,-1000.0,1000.0,1.0,0.0,0,2.164,11,2.41214,2.4889,2.28858,111.95656
+8,frontier,3,180.0,-1000.0,1000.0,1.0,0.0,0,2.17018,11,2.47579,2.57397,2.27966,61.09959
