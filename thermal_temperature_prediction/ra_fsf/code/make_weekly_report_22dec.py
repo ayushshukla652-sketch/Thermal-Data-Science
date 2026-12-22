@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """Weekly work report, 15 - 22 Dec 2026. Same format as make_weekly_report_14dec_final.py (A4, navy tables, numbered sections, printed from HTML by Edge).
 Only work new since the 14 Dec report; 4 pages; ends with infrastructure issues and bottlenecks. Every number is read from result files:
   fliess_exp/{ra38_fsf, ra42_fsf, ra42yf50_fsf, ra42yf30_fsf, select_online}.csv, ra_nn_hybrid.csv, gpu_justification_output/data_*.csv

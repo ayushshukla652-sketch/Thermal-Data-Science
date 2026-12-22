@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """Multiple datasets x multiple parameter settings AT THE SAME TIME on one GPU.
 Runs the same grid (grid_geomean.py, all configurations x all datasets) as K simultaneous processes sharing the GPU, for several K,
 and measures: wall-clock time to finish, card memory (nvidia-smi, 1 Hz), utilisation, and memory per concurrent job.

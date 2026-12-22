@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """Self-contained test and benchmark: generates synthetic cooling-loop data with KNOWN physics, checks it, then runs the real grid pipeline on it.
 No project data needed, so it runs on any machine (e.g. an H100 node) and every check has a known right answer.
 

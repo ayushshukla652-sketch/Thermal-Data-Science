@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """One-page PDF: the GPU requirement only. Numbers come from grid_geomean_output/*.csv and gpu_justification_output/data_ridge_workloads.csv.
 Card specs (capacity exact; speeds are vendor peaks, verify) are the only typed-in values; H100+ times are PROJECTIONS."""
 import os, numpy as np, pandas as pd

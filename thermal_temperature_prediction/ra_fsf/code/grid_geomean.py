@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """Grid study: choose the neural model / hyper-parameters by the GEOMETRIC MEAN of the relative error over several datasets,
 and show what the GPU (and its memory) does while doing it.
 

@@ -28,6 +28,7 @@ All results past data only; settings chosen on validation, test scored once. Met
 - Weekly report 15-22 Dec 2026: `Weekly_Report_2026-12-22_Ayush.pdf`.
 
 ## 22 Dec 2026 (evening): grid study, GPU reasoning, notebooks
+Author: Ayush Shukla · 2026-12-22 18:42 IST
 - `notebooks/grid_geomean.ipynb`: grid study (ANN / ResMLP, 48 settings x 3 datasets) chosen by geometric mean of RMSE vs persistence on validation; winner ANN 1024x3, test geomean 0.928.
 - `notebooks/fsf_rsmix_nn.ipynb`: FSF, RA-FSF v38, RSMix-H, RSMix-CPL, ANN, ResMLP on one data pipeline (A2, M100, Frontier).
 - `code/grid_geomean.py`, `code/parallel_grid.py` (several datasets/settings at once on one GPU), `code/selftest_gpu.py` (self-generated synthetic test data).

@@ -1,3 +1,5 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-22 18:42 IST
 """GPU_reasoning_report.pdf: the case for GPU compute for the thermal-forecasting codes, the geometric-mean grid study, and the Reynolds-number relation.
 Every result number is read from CSV files produced by the project scripts. Typed-in inputs (listed in the appendix): card capacities and vendor peaks
 (verify), water-viscosity fit, Kolmogorov scaling law, 16 bytes per parameter."""
