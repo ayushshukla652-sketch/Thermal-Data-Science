@@ -1,7 +1,14 @@
 # Data-Centre Temperature Forecasting (24 hours ahead)
 
+Author: **Ayush Shukla** · last updated 2026-12-22 · © all rights reserved (see `LICENSE`)
+
+> **Best model: RA-FSF v38** (our latest). It is best on A2, Marconi 100 and Frontier: 0.870 of persistence's error (geometric mean). The next best are RSMix-H and RSMix-CPL (0.894), then ANN (0.938) and plain FSF (0.953).
+> Code: `thermal_temperature_prediction/ra_fsf/code/ra38_fsf.py` · all models in one notebook: `thermal_temperature_prediction/ra_fsf/notebooks/fsf_rsmix_nn.ipynb` · full ranking: [Which model is best?](#which-model-is-best-short-answer)
+>
+> Older models in this README (TiDE, TSMixer, XGBoost, RSMix) are kept for comparison. RA-FSF replaces RSMix as our main forecaster.
+
 Forecast the temperature of a data centre cooling system for the next 24 hours (15-minute steps on the
-Kula data, 10-minute steps on the Melbourne data). The project has three parts:
+Kula data, 10-minute steps on the Melbourne data). The project has four parts:
 
 1. **Replication** of Kula et al. (2025) on its own public data: TiDE, TSMixer, XGBoost, three scenarios,
    Optuna tuning, daily retraining over 53 test days.
@@ -9,6 +16,8 @@ Kula data, 10-minute steps on the Melbourne data). The project has three parts:
    (Ilager et al., 2023), with Random Forest and AutoARIMA added.
 3. **RSMix**, our own forecaster: a small equal-weight team of linear "pattern" forecasters, a
    "repeat yesterday" forecaster and a physics-based relaxation forecaster, with variants H and F.
+4. **RA-FSF**, our latest and best forecaster (v38): Fliess-signature shape head + daily-refitted relative level head,
+   chosen on rolling past blocks (past data only). See [Latest models](#latest-models-ra-fsf-relative-adaptive-fliess-signature-forecaster).
 
 The slides in `docs/forecasting_results_FINAL.pptx` summarise everything for a non-technical audience.
 
@@ -22,6 +31,7 @@ The slides in `docs/forecasting_results_FINAL.pptx` summarise everything for a n
 | `experiments/` | `standalone_forecaster.py` (ridge model that runs on the raw Kula file and saves predictions and timing) and `hybrid_tide_tsm_xgb.py` (combines saved forecasts) |
 | `docs/` | Final results deck, RSMix executive deck, RSMix technical report |
 | `reported_results/` | Small result tables, selected settings and figures behind the slides |
+| `thermal_temperature_prediction/ra_fsf/` | **RA-FSF (latest, best model)**: code, notebooks, tables, GPU reports, weekly reports |
 | `data/` | Where the data goes (not stored in Git, see `data/README.md`) |
 
 ## Key results (test N-RMSE, lower is better)
@@ -33,8 +43,11 @@ The slides in `docs/forecasting_results_FINAL.pptx` summarise everything for a n
 | Paper, best model | 0.132 | 0.132 | 0.127 |
 | Our tuned TiDE / TSMixer / XGBoost, best | 0.1014 | 0.1037 | 0.1064 |
 | RSMix-H | 0.1085 | 0.1107 | 0.1090 |
+| RA-FSF v38 (latest; past data only) | 0.1167 | 0.1160 | 0.1124 |
 | RLinear (plain linear model) | 0.1207 | 0.1207 | 0.1219 |
 | Same as yesterday | 0.1757 | 0.1757 | 0.1757 |
+
+Note: the tuned TiDE / TSMixer / XGBoost numbers used tomorrow's measured drivers. With past data only, as RA-FSF uses, they score 0.124–0.139.
 
 Our tuned models are 21.8% below the paper on average (0.1084 against 0.1387) and reproduced exactly (0.00%)
 when re-run from the saved settings. RSMix-H is 14-18% below the paper, 2.5-7% above our best tuned models,
