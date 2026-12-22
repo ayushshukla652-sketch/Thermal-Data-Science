@@ -67,7 +67,38 @@ Code: `thermal_temperature_prediction/ra_fsf/code/` · tables: `thermal_temperat
 
 The mean N-RMSE over the 18 settings is 0.2806 for all three versions. v41 and v42 gave no gain, so v38 stays the adopted model (`tables/ra38_fsf.csv`, `ra41_fsf.csv`, `ra42_fsf.csv`).
 
-<!-- SIXMODEL -->
+### Which model is best? (short answer)
+
+**RA-FSF v38 is our best and adopted model.** Use it.
+
+| Rank | Model | Geometric mean vs persistence (lower is better) | Best on |
+|---|---|---|---|
+| 1 | **RA-FSF v38** (latest) | **0.870** | A2, Marconi 100, Frontier (all three) |
+| 2 | RSMix-H | 0.894 | — |
+| 2 | RSMix-CPL | 0.894 | — |
+| 4 | ANN (best grid setting: width 1024, depth 3) | 0.938 | — |
+| 5 | FSF (plain) | 0.953 | — |
+| 6 | ResMLP | 0.958 | — |
+| — | Persistence (same as yesterday) | 1.000 | baseline |
+
+**Test RMSE (°C), same data pipeline for every model** (`notebooks/fsf_rsmix_nn.ipynb`, 22 Dec 2026)
+
+| Model | A2 | Marconi 100 | Frontier |
+|---|---|---|---|
+| Persistence | 1.133 | 0.572 | 3.166 |
+| FSF | 1.119 | 0.650 | 2.446 |
+| **RA-FSF v38** | **1.060** | **0.537** | **2.374** |
+| RSMix-H | 1.078 | 0.543 | 2.509 |
+| RSMix-CPL | 1.071 | 0.549 | 2.494 |
+| ANN | 1.216 | 0.554 | 2.511 |
+| ResMLP | 1.142 | 0.616 | 2.569 |
+
+Notes, to avoid confusion:
+- **v41 and v42 are not better than v38** (same mean N-RMSE, 0.2806), so v38 stays the adopted version.
+- **The two tables use different test periods.** RA-FSF's numbers in the notebook (above) differ slightly from the benchmark table further up (for example Frontier 2.374 vs 2.268). Compare models within one table only.
+- **RA-FSF refits every day.** It refits its level part every test day and re-chooses its settings every 14 days, using past data only. The other models are fitted once before the test.
+- **Neural networks were run with one seed each.** Differences of a few percent between them are within run-to-run variation.
+
 
 **Other material (22 Dec 2026):**
 - Geometric-mean grid study: `notebooks/grid_geomean.ipynb`

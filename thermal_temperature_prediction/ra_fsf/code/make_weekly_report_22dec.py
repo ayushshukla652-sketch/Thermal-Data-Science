@@ -1,5 +1,5 @@
 # Author: Ayush Shukla
-# Last updated: 2026-12-22 18:42 IST
+# Last updated: 2026-12-22 19:11 IST
 """Weekly work report, 15 - 22 Dec 2026. Same format as make_weekly_report_14dec_final.py (A4, navy tables, numbered sections, printed from HTML by Edge).
 Only work new since the 14 Dec report; 4 pages; ends with infrastructure issues and bottlenecks. Every number is read from result files:
   fliess_exp/{ra38_fsf, ra42_fsf, ra42yf50_fsf, ra42yf30_fsf, select_online}.csv, ra_nn_hybrid.csv, gpu_justification_output/data_*.csv
@@ -85,9 +85,9 @@ grid_rows = [[f"{r.fam}, width {r.width}, depth {r.depth}, dropout {r['drop']}, 
 win_rows = [[r.dataset, f"{r.persistence_test:.3f}", f"{r.test_rmse_mean:.3f} ± {r.test_rmse_sd:.3f}", f"{r.test_rel:.3f}"] for r in wt1.itertuples()] + [["<b>Geometric mean</b>", "", "", f"<b>{gm_test:.3f}</b>"]]
 par_rows = [[int(r.K), f"{r.wall_s / 60:.1f} min", f"{r.speedup_vs_K1:.2f}×", f"{r.our_peak_GB:.1f} GB", f"{r.best_score:.4f}"] for r in par.itertuples()]
 if MR is not None:
-    MR["test_rel"] = MR.test_rmse / MR.persistence_test; order = ["Persistence", "FSF", "RSMix-H", "RSMix-CPL", "ANN", "ResMLP"]
+    MR["test_rel"] = MR.test_rmse / MR.persistence_test; order = ["Persistence", "FSF", "RA-FSF", "RSMix-H", "RSMix-CPL", "ANN", "ResMLP"]
     ds5 = list(dict.fromkeys(MR.dataset)); gmm = MR.groupby("model").test_rel.apply(lambda x: float(np.exp(np.log(x).mean())))
-    mod_rows = [[m] + [f"{MR[(MR.model == m) & (MR.dataset == k)].test_rmse.iloc[0]:.3f}" for k in ds5] + [f"{gmm[m]:.3f}"] for m in order if m in set(MR.model)]
+    mod_rows = [[("<b>RA-FSF (latest, v38)</b>*" if m == "RA-FSF" else m)] + [f"{MR[(MR.model == m) & (MR.dataset == k)].test_rmse.iloc[0]:.3f}" for k in ds5] + [f"{gmm[m]:.3f}"] for m in order if m in set(MR.model)]
 
 CSS = open(os.path.join(HERE, "make_weekly_report.py"), encoding="utf-8").read().split('CSS = """')[1].split('"""')[0]
 CSS = CSS.replace("\\\\", "\\").replace("17\\2013 23 November 2026", "15\\2013 22 December 2026")
@@ -115,8 +115,8 @@ add("<ol>"
     f"<li><b>Model selection by geometric mean</b> (new): {len(rank)} neural-network settings × 3 datasets, scored by the geometric mean of validation RMSE / persistence. Winner {W.fam} (width {W.width}, depth {W.depth}); test score {gm_test:.3f} of persistence, but the top settings are a statistical tie (margin {rank.geomean_rel.iloc[1] - W.geomean_rel:.4f}) (Section 3.5).</li>"
     f"<li><b>Many datasets × many settings at the same time:</b> the {int(par.jobs.iloc[0])}-job grid finished {par.speedup_vs_K1.max():.1f}× sooner when run as simultaneous GPU jobs, each needing about {gbj:.2f} GB; identical results for every split. Memory therefore decides how many jobs finish together, which is the core of the GPU request (Section 4).</li>"
     f"<li><b>Reynolds number:</b> in Frontier data the coolant energy balance holds (dT ∝ P / flow, slope {EB_slope:.2f}, correlation {EB_r:.2f}); Reynolds-type and airflow inputs did not improve accuracy ({n_imp} of {len(mg)} settings better, within noise). No swirl number: no geometry data.</li>"
-    + (f"<li><b>FSF, RSMix-H, RSMix-CPL, ANN and ResMLP</b> compared on one pipeline (past data only): best geometric mean vs persistence {gmm.drop('Persistence').min():.3f} (" + " and ".join(m for m in gmm.drop('Persistence').index if gmm[m] - gmm.drop('Persistence').min() < 0.0015) + f"); the leaders are within a few percent of each other (Section 3.6).</li>" if MR is not None else "")
-    + f"<li><b>Code and reports:</b> grid study as a notebook, a five-model notebook, a self-test that generates its own data ({int(chk.passed.sum())} of {len(chk)} checks passed), and a 12-page GPU reasoning report.</li></ol>")
+    + (f"<li><b>FSF, RA-FSF (latest), RSMix-H, RSMix-CPL, ANN and ResMLP</b> compared on one pipeline (past data only): best geometric mean vs persistence {gmm.drop('Persistence').min():.3f} (" + " and ".join(m for m in gmm.drop('Persistence').index if gmm[m] - gmm.drop('Persistence').min() < 0.0015) + f"), best on every dataset; next RSMix-H / RSMix-CPL at {gmm['RSMix-H']:.3f} (Section 3.6).</li>" if MR is not None else "")
+    + f"<li><b>Code and reports:</b> grid study as a notebook, a six-model notebook (with the latest RA-FSF), a self-test that generates its own data ({int(chk.passed.sum())} of {len(chk)} checks passed), and a 12-page GPU reasoning report.</li></ol>")
 
 add("<h2>2. Work carried out</h2>")
 add(table(["Activity", "Output", "Status"], [
@@ -131,7 +131,7 @@ add(table(["Activity", "Output", "Status"], [
     ["Same grid with Reynolds-type, airflow and heat-rise inputs", "grid_geomean_derived/", "Completed"],
     ["Grid run as 1, 2, 4, 6 simultaneous GPU jobs: time, memory, consistency", "parallel_grid.py, parallel_output/", "Completed"],
     ["Self-test generating synthetic cooling-loop data with known physics; runs anywhere (e.g. an H100)", "selftest_gpu.py", "Completed"],
-    ["FSF, RSMix-H, RSMix-CPL, ANN, ResMLP in one notebook, one pipeline", "fsf_rsmix_nn.ipynb", "Completed" if MR is not None else "Running"],
+    ["FSF, RA-FSF (latest, v38), RSMix-H, RSMix-CPL, ANN, ResMLP in one notebook, one pipeline", "fsf_rsmix_nn.ipynb", "Completed" if MR is not None else "Running"],
     ["GPU reasoning report (12 pages) and one-page GPU requirement", "GPU_reasoning_report.pdf, GPU_requirement.pdf", "Completed"],
 ], [60, 30, 10]))
 
@@ -155,9 +155,9 @@ add(table(["Top settings", "Geometric mean (val)", "Worst dataset"], grid_rows, 
 add(table(["Dataset", "Persistence (°C)", "Winner, 3 seeds (°C)", "Ratio"], win_rows, [28, 22, 30, 20], cls="sym"))
 add(f"<p class=\"note\">Score = (product over datasets of RMSE / persistence RMSE)^(1/3): unit-free, and no dataset can hide behind another. The winner beats persistence on " + " and ".join(r.dataset for r in wt1.itertuples() if r.test_rel < 1) + " but not on " + ", ".join(r.dataset for r in wt1.itertuples() if r.test_rel >= 1) + ".</p>")
 if MR is not None:
-    add("<h3>3.6 Our models on one pipeline (test RMSE, °C; past data only; one fit, no rolling refit)</h3>")
+    add("<h3>3.6 Our models, including the latest RA-FSF, on one pipeline (test RMSE, °C; past data only)</h3>")
     add(table(["Model"] + ds5 + ["Geometric mean vs persistence"], mod_rows, [22] + [16] * len(ds5) + [30], cls="sym"))
-    add("<p class=\"note\">Plain FSF (not RA-FSF) and a single training per model, so these numbers are not the benchmark-protocol results above. One seed per network: differences of a few percent are within run-to-run variation.</p>")
+    add("<p class=\"note\">*RA-FSF refits its level head every test day and re-chooses its settings every 14 days from finished days only; the other models are fitted once before the test. FSF here is plain FSF. One seed per network: differences of a few percent are within run-to-run variation.</p>")
 
 add("<h2>4. Compute evidence: CPU against GPU " + "</h2>")
 add("<p>Random data with the real shapes (timing does not depend on the values); 11 correctness tests on data with a known answer passed (CPU and GPU give the same ridge solution; ANN, TiDE and XGBoost learn on both).</p>")
