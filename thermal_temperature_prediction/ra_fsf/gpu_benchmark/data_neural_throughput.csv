@@ -1,0 +1,7 @@
+model,device,samples_per_s
+ANN,CPU,36817.3
+ANN,GPU fp32,139000.5
+ANN,GPU bf16,235358.3
+TiDE,CPU,3719.8
+TiDE,GPU fp32,47967.2
+TiDE,GPU bf16,30147.7

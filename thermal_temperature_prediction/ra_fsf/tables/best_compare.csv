@@ -1,0 +1,16 @@
+dataset,S,our_best,ours,table_best,table_best_val,gap_pct
+a2,1,ra40fsf,0.5041,SigMem,0.5,0.8
+a2,2,rafsf,0.5044,FSF-Cell,0.5049,-0.1
+a2,3,ra2fsf,0.5063,SigMem,0.5061,0.1
+dc1,1,cell,0.2367,FSF-Cell,0.2367,0.0
+dc1,2,lsfsf,0.2422,LS-FSF,0.2422,0.0
+dc1,3,cell,0.2466,FSF-Cell,0.2466,0.0
+frontier,1,ra3fsf,0.5098,FSF-Obs,0.509,0.2
+frontier,2,ra38fsf,0.5144,LightGBM,0.5124,0.4
+frontier,3,lsfsf,0.5098,LightGBM,0.5064,0.7
+kula,1,ra42fsf,0.116,"best known (RSMix-H/F, PPR)",0.1178,-1.5
+kula,2,ra42fsf,0.1151,"best known (RSMix-H/F, PPR)",0.1131,1.7
+kula,3,rafsf,0.1092,"best known (RSMix-H/F, PPR)",0.1126,-3.0
+m100,1,cell,0.2029,FSF-0,0.2025,0.2
+m100,2,ra40fsf,0.2036,FSF-0,0.204,-0.2
+m100,3,fsfgb,0.1991,FSF-GB,0.1991,0.0

@@ -19,3 +19,10 @@ All results past data only; settings chosen on validation, test scored once. Met
 - v15 (8 Dec): v14 with 15 analog days instead of 40. 15 of 18 settings identical to v10; M100 S1-S3 again chose the analog option and were 1.4-1.7 % worse on test. `tables/ra15_fsf.csv`. (One of its streams was cut by a console window-close event and was rerun for Frontier and M100.)
 - v16 (8 Dec): v15 with a stricter rule for the analog option (>=75 % of validation blocks and >=3 % gain). Identical to v15: M100 still selects it (validation gain is large) and is 1.4-1.7 % worse on test, so validation and test disagree on M100 (shift), a gate cannot fix this. `tables/ra16_fsf.csv`.
 - v42 (15 Dec): v41 + error-feedback inputs: how far FSF's own (out-of-sample) forecast of the daily mean level missed on each of the last 3 days (yesterday's miss and the 3-day mean miss), known at the issue time. No earlier version had them. Mean N-RMSE 0.2806 = v38/v41 (0.2806): 12 of 18 settings change by less than 0.05 %; Kula S1/S2 improve 0.4-0.5 % (0.1160 / 0.1151, rank 1 vs best known in S1 and S3), DC2 S3 is 0.6 % worse (0.6640 vs 0.6600), A2 S3 +0.14 %. Rank 1 in 3 of 18, same as before. Conclusion: day-to-day persistence of the level error carries no usable extra signal; the plateau stays. `code/gen42.py`, `code/ra42_fsf.py`, `tables/ra42_fsf.csv`, `tables/sig_ra42.csv`.
+
+## 22 Dec 2026 update (no new model version)
+- Error-feedback inputs added to RA-FSF: mean N-RMSE 0.2806 -> 0.2806 (no gain). Online model selection from saved errors: within about +-1% of RA-FSF alone. RA-FSF has plateaued on its current inputs.
+- Marconi 100 with one year of training (`code/ra42y_fsf.py`, `tables/ra42yf50_fsf.csv`, `ra42yf30_fsf.csv`).
+- RA-FSF + neural network (stacking, walk-forward): no gain in 6 of 7 datasets (`code/ra_nn_hybrid.py`, `tables/ra_nn_hybrid.csv`).
+- `gpu_benchmark/`: one-script CPU-vs-GPU benchmark (ridge, ANN, TiDE, XGBoost) with 11 correctness tests and a PDF report. H100 numbers are projections; the RTX 5080 was shared with other workloads. Run: `python gpu_justification.py --gpu`.
+- Weekly report 15-22 Dec 2026: `Weekly_Report_2026-12-22_Ayush.pdf`.

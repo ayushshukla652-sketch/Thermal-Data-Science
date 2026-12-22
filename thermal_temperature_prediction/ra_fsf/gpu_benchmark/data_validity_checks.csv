@@ -1,0 +1,12 @@
+check,passed,detail
+ridge recovers the true coefficients,True,max error 0.0032
+eigh-based solve = direct solve,True,
+chunked Gram accumulation = full fit (streaming for huge data),True,
+incremental daily Gram update = full recompute,True,
+GPU ridge = CPU ridge (float64),True,max diff 6.4e-14
+GPU ridge = CPU ridge (float32),True,max diff 3.3e-06
+ANN learns a synthetic task on cpu,True,loss 0.99 -> 0.430
+TiDE learns a synthetic task on cpu,True,loss 1.32 -> 0.048
+ANN learns a synthetic task on cuda,True,loss 0.99 -> 0.425
+TiDE learns a synthetic task on cuda,True,loss 1.33 -> 0.047
+"XGBoost learns (CPU and GPU, same accuracy)",True,"{'cpu': 0.21, 'cuda': 0.21}"

@@ -1,0 +1,10 @@
+dataset,errfile,train_days_init,eval_days,base_C,hybrid_C,change_pct,mean_blend
+m100y,err_ra42yf50fsf_m100y_S1.npy,108,162,0.4561,0.4575,0.2947,0.0417
+m100y,err_ra42yf30fsf_m100y_S1.npy,64,98,0.2574,0.2614,1.5533,0.1071
+m100,err_ra42fsf_m100_S1.npy,58,89,0.6788,0.679,0.028,0.0357
+a2,err_ra42fsf_a2_S1.npy,27,42,1.0156,1.1104,9.3364,0.3333
+frontier,err_ra42fsf_frontier_S1.npy,23,35,2.1064,2.1152,0.4173,0.1667
+dc1,err_ra42fsf_dc1_S1.npy,20,24,0.1343,0.1324,-1.379,0.125
+kula,err_ra42fsf_kula_S1.npy,21,32,0.119,0.1248,4.79,0.6667
+m100y,err_ra42yf50fsf_m100y_S3.npy,108,162,0.4599,0.4616,0.3626,0.0625
+m100,err_ra42fsf_m100_S3.npy,58,89,0.6759,0.6842,1.2271,0.0357
