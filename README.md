@@ -47,6 +47,33 @@ and a second full run reproduced every number exactly.
 | Data centre 1 (inlet air) | 0.1275 | 0.1273 | 0.1259 |
 | Data centre 2 (CPU) | 0.2002 | 0.2014 | 0.2003 |
 
+## Latest models: RA-FSF (relative-adaptive Fliess-signature forecaster)
+
+Author: Ayush Shukla · updated 2026-12-22 · see `LICENSE` (all rights reserved).
+
+RA-FSF is our latest model. It uses an FSF shape head, plus a level head refitted every day on inputs relative to the recent level, and selects its settings on rolling 7-day blocks using past data only.
+Code: `thermal_temperature_prediction/ra_fsf/code/` · tables: `thermal_temperature_prediction/ra_fsf/tables/` · notebook: `thermal_temperature_prediction/ra_fsf/notebooks/fsf_rsmix_nn.ipynb`.
+
+**Test RMSE (°C), scenario S1 / S2 / S3, 24 h ahead, past data only**
+
+| Dataset | v38 (adopted) | v41 (+FSF level inputs) | v42 (+error feedback) |
+|---|---|---|---|
+| A2 | 1.068 / 1.071 / 1.067 | 1.068 / 1.070 / 1.068 | 1.068 / 1.070 / 1.069 |
+| Marconi 100 | 0.572 / 0.576 / 0.570 | 0.572 / 0.576 / 0.570 | 0.572 / 0.576 / 0.570 |
+| Frontier | 2.268 / 2.288 / 2.280 | 2.268 / 2.289 / 2.280 | 2.268 / 2.288 / 2.279 |
+| Kula | 0.117 / 0.116 / 0.112 | 0.117 / 0.116 / 0.112 | 0.116 / 0.115 / 0.112 |
+| DC1 | 0.131 / 0.133 / 0.136 | 0.131 / 0.133 / 0.136 | 0.131 / 0.133 / 0.136 |
+| DC2 | 0.659 / 0.657 / 0.660 | 0.659 / 0.657 / 0.660 | 0.659 / 0.657 / 0.664 |
+
+The mean N-RMSE over the 18 settings is 0.2806 for all three versions. v41 and v42 gave no gain, so v38 stays the adopted model (`tables/ra38_fsf.csv`, `ra41_fsf.csv`, `ra42_fsf.csv`).
+
+<!-- SIXMODEL -->
+
+**Other material (22 Dec 2026):**
+- Geometric-mean grid study: `notebooks/grid_geomean.ipynb`
+- GPU reasoning report and one-page GPU requirement: `gpu_benchmark/`
+- Weekly report: `thermal_temperature_prediction/ra_fsf/Weekly_Report_2026-12-22_Ayush.pdf`
+
 ## Setup
 
 ```
