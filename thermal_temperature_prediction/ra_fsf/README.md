@@ -26,3 +26,9 @@ All results past data only; settings chosen on validation, test scored once. Met
 - RA-FSF + neural network (stacking, walk-forward): no gain in 6 of 7 datasets (`code/ra_nn_hybrid.py`, `tables/ra_nn_hybrid.csv`).
 - `gpu_benchmark/`: one-script CPU-vs-GPU benchmark (ridge, ANN, TiDE, XGBoost) with 11 correctness tests and a PDF report. H100 numbers are projections; the RTX 5080 was shared with other workloads. Run: `python gpu_justification.py --gpu`.
 - Weekly report 15-22 Dec 2026: `Weekly_Report_2026-12-22_Ayush.pdf`.
+
+## 22 Dec 2026 (evening): grid study, GPU reasoning, notebooks
+- `notebooks/grid_geomean.ipynb`: grid study (ANN / ResMLP, 48 settings x 3 datasets) chosen by geometric mean of RMSE vs persistence on validation; winner ANN 1024x3, test geomean 0.928.
+- `notebooks/fsf_rsmix_nn.ipynb`: FSF, RA-FSF v38, RSMix-H, RSMix-CPL, ANN, ResMLP on one data pipeline (A2, M100, Frontier).
+- `code/grid_geomean.py`, `code/parallel_grid.py` (several datasets/settings at once on one GPU), `code/selftest_gpu.py` (self-generated synthetic test data).
+- `gpu_benchmark/GPU_reasoning_report.pdf`, `gpu_benchmark/GPU_requirement.pdf`; tables in `tables/grid_study/`.

@@ -68,6 +68,25 @@ for c, g in zip(xc.itertuples(), xgg.itertuples()):
 w = rw.set_index("workload")
 gpu_rows.append(["RA-FSF closed-form fit, one M100 series", fh(w.cpu_s.iloc[0]), "not needed", "-", f"all 2250 racks: {fh(w.cpu_s.iloc[2])} on CPU (24 cores), inside a 1 h nightly budget"])
 
+# ---- added 22 Dec evening: grid study, simultaneous jobs, Reynolds test, self-test, model comparison
+GO = os.path.join(HERE, "grid_geomean_output")
+rank = pd.read_csv(os.path.join(GO, "grid_ranking.csv")); wt = pd.read_csv(os.path.join(GO, "winner_test.csv")); res = pd.read_csv(os.path.join(GO, "grid_results.csv"))
+rank_d = pd.read_csv(os.path.join(HERE, "grid_geomean_derived", "grid_ranking.csv")); par = pd.read_csv(os.path.join(HERE, "parallel_output", "parallel_scaling.csv"))
+chk = pd.read_csv(os.path.join(HERE, "selftest_output", "checks.csv")); ms = pd.read_csv(os.path.join(GO, "memory_scaling.csv"))
+W = rank.iloc[0]; gm_test = wt[wt.dataset == "GEOMEAN"].test_rel.iloc[0]; wt1 = wt[wt.dataset != "GEOMEAN"]; gbj = float(par.GB_per_job.median())
+k5 = ["fam", "width", "depth", "drop", "lr"]; mg = rank.merge(rank_d, on=k5, suffixes=("_b", "_d")); n_imp = int((mg.geomean_rel_d < mg.geomean_rel_b).sum())
+fr = pd.read_csv(os.path.join(HERE, "frontier_15min.csv"), parse_dates=["timestamp"]).set_index("timestamp").resample("1h").mean()
+fr = fr[(fr.Flow > 500) & (fr.P_compute > 1)].dropna(); fdT = fr.T_return - fr.T_supply; fm = fdT > 0.5
+EB_slope = np.polyfit(np.log(fr.P_compute / fr.Flow)[fm], np.log(fdT[fm]), 1)[0]; EB_r = np.corrcoef(np.log(fr.P_compute / fr.Flow)[fm], np.log(fdT[fm]))[0, 1]
+MRF = os.path.join(HERE, "models_output", "model_results.csv"); MR = pd.read_csv(MRF) if os.path.exists(MRF) else None
+grid_rows = [[f"{r.fam}, width {r.width}, depth {r.depth}, dropout {r['drop']}, lr {r.lr:g}", f"{r.geomean_rel:.4f}", f"{r.worst_rel:.3f}"] for _, r in rank.head(3).iterrows()]
+win_rows = [[r.dataset, f"{r.persistence_test:.3f}", f"{r.test_rmse_mean:.3f} ± {r.test_rmse_sd:.3f}", f"{r.test_rel:.3f}"] for r in wt1.itertuples()] + [["<b>Geometric mean</b>", "", "", f"<b>{gm_test:.3f}</b>"]]
+par_rows = [[int(r.K), f"{r.wall_s / 60:.1f} min", f"{r.speedup_vs_K1:.2f}×", f"{r.our_peak_GB:.1f} GB", f"{r.best_score:.4f}"] for r in par.itertuples()]
+if MR is not None:
+    MR["test_rel"] = MR.test_rmse / MR.persistence_test; order = ["Persistence", "FSF", "RSMix-H", "RSMix-CPL", "ANN", "ResMLP"]
+    ds5 = list(dict.fromkeys(MR.dataset)); gmm = MR.groupby("model").test_rel.apply(lambda x: float(np.exp(np.log(x).mean())))
+    mod_rows = [[m] + [f"{MR[(MR.model == m) & (MR.dataset == k)].test_rmse.iloc[0]:.3f}" for k in ds5] + [f"{gmm[m]:.3f}"] for m in order if m in set(MR.model)]
+
 CSS = open(os.path.join(HERE, "make_weekly_report.py"), encoding="utf-8").read().split('CSS = """')[1].split('"""')[0]
 CSS = CSS.replace("\\\\", "\\").replace("17\\2013 23 November 2026", "15\\2013 22 December 2026")
 CSS += ".fig2 { text-align:center; margin: 2px 0 2px; break-inside: avoid; } body { font-size: 9pt; line-height: 1.28; } table { font-size: 8pt; break-inside: avoid; } td { padding: 1.5px 5px; } h2 { margin: 9px 0 3px; break-after: avoid; } h3 { break-after: avoid; } p { margin: 3px 0; } ul, ol { margin: 2px 0; padding-left: 16px; } li { margin: 0; }\n"
@@ -90,7 +109,12 @@ add("<ol>"
     "<li><b>RA-FSF coupled with a neural network</b> (a small network learning RA-FSF's own next-day error) gave no gain in 6 of 7 datasets (Section 3).</li>"
     "<li><b>GPU evidence:</b> on this PC an RTX 5080 trains TiDE about "
     f"{bestg('TiDE') / rate('TiDE', 'CPU'):.0f}× and XGBoost {xc.sec_600.iloc[-1] / xgg.sec_600.iloc[-1]:.1f}× faster than the CPU; our own RA-FSF does not need a GPU today (Section 4).</li>"
-    "<li><b>Material for the team:</b> a report on the five best methods and their architecture, and a 3-page brief with the equations and flow charts of the new method.</li></ol>")
+    "<li><b>Material for the team:</b> a report on the five best methods and their architecture, and a 3-page brief with the equations and flow charts of the new method.</li>"
+    f"<li><b>Model selection by geometric mean</b> (new): {len(rank)} neural-network settings × 3 datasets, scored by the geometric mean of validation RMSE / persistence. Winner {W.fam} (width {W.width}, depth {W.depth}); test score {gm_test:.3f} of persistence, but the top settings are a statistical tie (margin {rank.geomean_rel.iloc[1] - W.geomean_rel:.4f}) (Section 3.5).</li>"
+    f"<li><b>Many datasets × many settings at the same time:</b> the {int(par.jobs.iloc[0])}-job grid finished {par.speedup_vs_K1.max():.1f}× sooner when run as simultaneous GPU jobs, each needing about {gbj:.2f} GB; identical results for every split. Memory therefore decides how many jobs finish together, which is the core of the GPU request (Section 4).</li>"
+    f"<li><b>Reynolds number:</b> in Frontier data the coolant energy balance holds (dT ∝ P / flow, slope {EB_slope:.2f}, correlation {EB_r:.2f}); Reynolds-type and airflow inputs did not improve accuracy ({n_imp} of {len(mg)} settings better, within noise). No swirl number: no geometry data.</li>"
+    + (f"<li><b>FSF, RSMix-H, RSMix-CPL, ANN and ResMLP</b> compared on one pipeline (past data only): best geometric mean vs persistence {gmm.drop('Persistence').min():.3f} (" + " and ".join(m for m in gmm.drop('Persistence').index if gmm[m] - gmm.drop('Persistence').min() < 0.0015) + f"); the leaders are within a few percent of each other (Section 3.6).</li>" if MR is not None else "")
+    + f"<li><b>Code and reports:</b> grid study as a notebook, a five-model notebook, a self-test that generates its own data ({int(chk.passed.sum())} of {len(chk)} checks passed), and a 12-page GPU reasoning report.</li></ol>")
 
 add("<h2>2. Work carried out</h2>")
 add(table(["Activity", "Output", "Status"], [
@@ -101,6 +125,12 @@ add(table(["Activity", "Output", "Status"], [
     ["RA-FSF + neural network (stacking, walk-forward), CPU", "ra_nn_hybrid.py", "Completed"],
     ["CPU-versus-GPU benchmark: ridge, ANN, TiDE, XGBoost; 11 correctness tests; one-script report with instructions", "GPU_justification_report.pdf, gpu_justification.py", "Completed"],
     ["Top-five methods report; team brief with equations and flow charts (PDF)", "report_top5_methods, Fliess_forecaster_team_brief_v3.pdf", "Completed"],
+    ["Geometric-mean grid study (48 settings × 3 datasets) with GPU memory and utilisation logged", "grid_geomean.py, grid_geomean.ipynb", "Completed"],
+    ["Same grid with Reynolds-type, airflow and heat-rise inputs", "grid_geomean_derived/", "Completed"],
+    ["Grid run as 1, 2, 4, 6 simultaneous GPU jobs: time, memory, consistency", "parallel_grid.py, parallel_output/", "Completed"],
+    ["Self-test generating synthetic cooling-loop data with known physics; runs anywhere (e.g. an H100)", "selftest_gpu.py", "Completed"],
+    ["FSF, RSMix-H, RSMix-CPL, ANN, ResMLP in one notebook, one pipeline", "fsf_rsmix_nn.ipynb", "Completed" if MR is not None else "Running"],
+    ["GPU reasoning report (12 pages) and one-page GPU requirement", "GPU_reasoning_report.pdf, GPU_requirement.pdf", "Completed"],
 ], [60, 30, 10]))
 
 add("<h2>3. Results " + Rt + "</h2>")
@@ -118,9 +148,21 @@ add(table(["Dataset", "Evaluation days", "RA-FSF", "With neural network", "Chang
 add("<p class=\"note\">The network sees only RA-FSF's own error history (22–270 days) and is blended in only if it wins on the last 14 training days. It does not help; DC1 (−1.4%, 24 days) is within noise. "
     "A fairer test needs RA-FSF out-of-sample errors over the whole training period, which means a full rolling RA-FSF run; this is where GPU capacity helps.</p>")
 
+add("<h3>3.5 Geometric-mean grid study (validation only; test scored once)</h3>")
+add(table(["Top settings", "Geometric mean (val)", "Worst dataset"], grid_rows, [60, 22, 18], cls="sym"))
+add(table(["Dataset", "Persistence (°C)", "Winner, 3 seeds (°C)", "Ratio"], win_rows, [28, 22, 30, 20], cls="sym"))
+add(f"<p class=\"note\">Score = (product over datasets of RMSE / persistence RMSE)^(1/3): unit-free, and no dataset can hide behind another. The winner beats persistence on " + " and ".join(r.dataset for r in wt1.itertuples() if r.test_rel < 1) + " but not on " + ", ".join(r.dataset for r in wt1.itertuples() if r.test_rel >= 1) + ".</p>")
+if MR is not None:
+    add("<h3>3.6 Our models on one pipeline (test RMSE, °C; past data only; one fit, no rolling refit)</h3>")
+    add(table(["Model"] + ds5 + ["Geometric mean vs persistence"], mod_rows, [22] + [16] * len(ds5) + [30], cls="sym"))
+    add("<p class=\"note\">Plain FSF (not RA-FSF) and a single training per model, so these numbers are not the benchmark-protocol results above. One seed per network: differences of a few percent are within run-to-run variation.</p>")
+
 add("<h2>4. Compute evidence: CPU against GPU " + "</h2>")
 add("<p>Random data with the real shapes (timing does not depend on the values); 11 correctness tests on data with a known answer passed (CPU and GPU give the same ridge solution; ANN, TiDE and XGBoost learn on both).</p>")
 add(table(["Job", "CPU (8 threads)", "GPU (RTX 5080)", "Speed-up", "Note"], gpu_rows, [30, 16, 16, 9, 29], cls="sym"))
+add("<h3>Many datasets and settings at the same time (measured, RTX 5080 shared with another job)</h3>")
+add(table(["Simultaneous jobs", "Time for all 144 jobs", "Faster by", "GPU memory used", "Best score (same for all)"], par_rows, [18, 22, 15, 20, 25], cls="sym"))
+add(f"<p class=\"note\">Each simultaneous job needs about {gbj:.2f} GB, so jobs at once ≈ free memory / {gbj:.2f} GB. All 2250 racks × {len(rank)} settings = {2250 * len(rank):,} jobs. The gain stopped at 4 jobs because the shared card was already near full use; per-epoch speed-up grows to {ms.speedup.max():.0f}× for larger networks.</p>")
 add("<p class=\"note\">Every H100 figure in the full report is a projection from the vendor's peak speeds, not a measurement. The RTX 5080 was shared with other workloads on the PC, so GPU timings are pessimistic and shift between runs. "
     "The case for a GPU rests on the neural and tree baselines and on wider RA-FSF models, not on RA-FSF today.</p>")
 
