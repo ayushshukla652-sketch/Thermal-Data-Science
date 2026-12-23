@@ -5,6 +5,8 @@ Author: **Ayush Shukla** · last updated 2026-12-22 · © all rights reserved (s
 > **Best model: RA-FSF v38** (our latest). It is best on A2, Marconi 100 and Frontier: 0.870 of persistence's error (geometric mean). The next best are RSMix-H and RSMix-CPL (0.894), then ANN (0.938) and plain FSF (0.953).
 > Code: `thermal_temperature_prediction/ra_fsf/code/ra38_fsf.py` · all models in one notebook: `thermal_temperature_prediction/ra_fsf/notebooks/fsf_rsmix_nn.ipynb` · full ranking: [Which model is best?](#which-model-is-best-short-answer)
 >
+> **FSF and RA-FSF are both our own models.** FSF (Fliess-signature forecaster) is the base method (0.953). RA-FSF is FSF improved: it uses FSF as its shape head and adds a level part refitted every day plus rolling selection.
+>
 > Older models in this README (TiDE, TSMixer, XGBoost, RSMix) are kept for comparison. RA-FSF replaces RSMix as our main forecaster.
 
 Forecast the temperature of a data centre cooling system for the next 24 hours (15-minute steps on the
