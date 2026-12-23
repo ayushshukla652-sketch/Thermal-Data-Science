@@ -1,0 +1,10 @@
+{
+  "title": "Data-Centre Temperature Forecasting (24 hours ahead): RA-FSF and related models",
+  "upload_type": "software",
+  "creators": [{"name": "Shukla, Ayush"}],
+  "description": "24-hour thermal forecasting for data centres (A2, Marconi 100, Frontier and others). RA-FSF v38 (relative-adaptive Fliess-signature forecaster) is the best model, ahead of RSMix, neural networks and plain FSF. Includes code, notebooks, result tables, GPU reasoning report and weekly reports.",
+  "access_right": "open",
+  "license": "other-closed",
+  "keywords": ["data-centre cooling", "temperature forecasting", "Fliess signature", "RA-FSF", "time series"],
+  "version": "2026.12.23"
+}
