@@ -115,6 +115,20 @@ Notes, to avoid confusion:
 - **Neural networks were run with one seed each.** Differences of a few percent between them are within run-to-run variation.
 
 
+### Probabilistic forecasts (P10 / P50 / P90, 80 % band)
+
+**Best: PRA-FSF.** It uses the RSMix 80 % band, shifted so its centre is the RA-FSF forecast. Nothing is tuned on the test.
+Notebook section 9 (`notebooks/fsf_rsmix_nn.ipynb`); results in `tables/six_models/prob_results.csv`, fan chart in `tables/six_models/prob_fan.png`.
+
+| Method | Coverage A2 / M100 / Frontier (target 0.80) | Pinball loss vs baseline (lower is better) | Winkler score vs baseline |
+|---|---|---|---|
+| Baseline (persistence + its error quantiles) | 0.88 / 0.59 / 0.73 | 1.000 | 1.000 |
+| RSMix-CPL raw | 0.81 / 0.81 / 0.75 | 0.831 | 0.773 |
+| **PRA-FSF** | 0.82 / 0.81 / 0.77 | **0.816** | **0.766** |
+| PRA-FSF + adaptive conformal (guaranteed 80 %) | 0.81 / 0.80 / 0.80 | 0.857 | 0.841 |
+
+Use PRA-FSF + ACI where 80 % coverage must hold (Frontier); it gives wider bands. RSMix uses one seed, so differences of 1–2 % are within noise.
+
 **Other material (22 Dec 2026):**
 - Geometric-mean grid study: `notebooks/grid_geomean.ipynb`
 - GPU reasoning report and one-page GPU requirement: `gpu_benchmark/`
