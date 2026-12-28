@@ -70,7 +70,7 @@ par_rows = [[int(r.K), f"{r.wall_s / 60:.1f} min", f"{r.speedup_vs_K1:.2f}×", f
 
 CSS = open(os.path.join(HERE, "make_weekly_report.py"), encoding="utf-8").read().split('CSS = """')[1].split('"""')[0]
 CSS = CSS.replace("\\\\", "\\").replace("17\\2013 23 November 2026", "23\\2013 28 December 2026")
-CSS += (".fig2 { text-align:center; margin: 2px 0 2px; break-inside: avoid; } .fig2 img { width: 92%; } body { font-size: 9pt; line-height: 1.28; } table { font-size: 8pt; break-inside: avoid; } "
+CSS += (".fig2 { text-align:center; margin: 2px 0 2px; break-inside: avoid; } .fig2 img { width: 78%; } h3 { margin: 6px 0 2px; } table { margin: 2px 0 3px; } .note { margin: 2px 0 4px; } body { font-size: 9pt; line-height: 1.28; } table { font-size: 8pt; break-inside: avoid; } "
         "td { padding: 1.5px 5px; } h2 { margin: 9px 0 3px; break-after: avoid; } h3 { break-after: avoid; } p { margin: 3px 0; } ul, ol { margin: 2px 0; padding-left: 16px; } li { margin: 0; }\n")
 
 S = []; add = S.append
@@ -82,19 +82,19 @@ add('<table class="info"><tbody>'
 
 add("<h2>1. Summary</h2>")
 add("<ol>"
-    f"<li><b>RA-FSF stays the best model.</b> On one pipeline with six models, RA-FSF reaches {G6['RA-FSF']:.3f} of persistence error (geometric mean over A2, M100, Frontier) and is best on all three; "
+    f"<li><b>RA-FSF remains the best-performing model.</b> On one pipeline with six models, RA-FSF reaches {G6['RA-FSF']:.3f} of persistence error (geometric mean over A2, M100, Frontier) and is best on all three; "
     f"next are RSMix-CPL {G6['RSMix-CPL']:.3f} and RSMix-H {G6['RSMix-H']:.3f}, then ANN {G6['ANN']:.3f}, FSF {G6['FSF']:.3f}, ResMLP {G6['ResMLP']:.3f}.</li>"
-    f"<li><b>Ensembles do not help.</b> Averaging RA-FSF with RSMix, or weighting the models by their past errors, changed the score by {ens_lo:+.1f}% to {ens_hi:+.1f}% against RA-FSF alone: within noise, not adopted.</li>"
+    f"<li><b>Combining models did not give a measurable gain.</b> Averaging RA-FSF with RSMix, or weighting the models by their past errors, changed the score by {ens_lo:+.1f}% to {ens_hi:+.1f}% against RA-FSF alone. As this is within run-to-run variation, I have not adopted an ensemble.</li>"
     "<li><b>Rank on every benchmark dataset</b> (18 models, 6 datasets × 3 scenarios): RA-FSF is 1st in 3 of 18, top 3 in 12, never below 5th; the models ahead of it are mostly our own FSF variants. "
     "Against outside models only (TiDE, TSMixer, XGBoost, LightGBM, random forest and others) it is 1st in 10 of 15. Choosing the best model per setting in hindsight would be only 1.0% better on average (5.8% at most); "
-    "2 of 260 pairwise differences are significant. RA-FSF is therefore a single, safe default; the remaining error needs information about tomorrow, not more tuning.</li>"
+    "2 of 260 pairwise differences are significant. RA-FSF therefore appears to be a reliable single default. I believe further gains would come mainly from information about the next day (for example planned set-points or load), rather than from more tuning.</li>"
     f"<li><b>Probabilistic forecasts refined (new: PRA-FSF).</b> An 80% band (P10–P90) from RSMix, re-centred on the RA-FSF forecast, gives the lowest pinball loss: {pin_best:.3f} of the climatology band "
     f"(RSMix quantiles alone {pin_raw:.3f}). With adaptive conformal correction the band covers {cov_aci.min():.0%}–{cov_aci.max():.0%} of the outcomes on every dataset (target 80%), at the cost of wider bands.</li>"
     f"<li><b>Grid search for our neural networks:</b> all {len(GR)} combinations of network type, width, depth, dropout and learning rate trained on {len(ds3)} datasets, ranked by the geometric mean of validation error / persistence; "
     f"winner {GR.fam.iloc[0]} width {GR.width.iloc[0]}, depth {GR.depth.iloc[0]} ({GT.test_rel.iloc[-1]:.3f} of persistence on test). Running the grid as {int(PS.K.iloc[PS.speedup_vs_K1.idxmax()])} simultaneous GPU jobs made it {PS.speedup_vs_K1.max():.1f}× faster (Section 3.5).</li>"
-    "<li><b>Code is public and time-stamped in my name.</b> All models, notebooks and reports are on GitHub (Thermal-Data-Science) with author and date headers, a licence (all rights reserved), "
+    "<li><b>Code and reports archived.</b> All models, notebooks and reports are on GitHub (Thermal-Data-Science) with author and date headers, a licence (all rights reserved), "
     "and citation files for a Zenodo DOI.</li>"
-    "<li><b>New candidate datasets</b> identified for testing beyond the current six (Section 4).</li></ol>")
+    "<li><b>New candidate datasets</b> have been identified, which may be useful for testing beyond the current six (Section 4).</li></ol>")
 
 add("<h2>2. Work carried out</h2>")
 add(table(["Activity", "Output", "Status"], [
@@ -116,7 +116,7 @@ add(table(["Model"] + ds3 + ["Geometric mean vs persistence"], mod_rows, [22, 16
 add("<p class=\"note\">Test = last 20% of each series, forecasts issued at midnight for the next 24 h (96 × 15 min). RA-FSF refits its level head every test day from finished days only; the others are fitted once before the test. One seed per network.</p>")
 add("<h3>3.2 Ensembles against RA-FSF alone (test RMSE, °C)</h3>")
 add(table(["Combination", "A2", "M100", "Frontier", "Geometric mean", "Change vs RA-FSF"], ens_rows, [40, 11, 11, 11, 13, 14], cls="sym"))
-add("<p class=\"note\">The only negative change (0.7 RA-FSF + 0.3 RSMix-H) used a weight chosen after seeing the test; with past-only weights every combination is worse.</p>")
+add("<p class=\"note\">The only negative change (0.7 RA-FSF + 0.3 RSMix-H) used a weight chosen after seeing the test; with weights chosen from past data only, every combination is slightly worse than RA-FSF alone.</p>")
 add("<h3>3.3 Rank of RA-FSF on all benchmark settings (N-RMSE; Kula in °C)</h3>")
 add(table(["Setting", "RA-FSF", "Rank / 18", "Rank vs outside", "Setting", "RA-FSF", "Rank / 18", "Rank vs outside"], rk_rows, [14, 10, 10, 16, 14, 10, 10, 16], cls="sym"))
 add("<p class=\"note\">Kula rows are compared with the best known result per scenario. Best other model per setting: A2 SigMem / FSF-Cell, DC1 FSF-Cell / LS-FSF, DC2 FSF-Obs / LightGBM, Frontier FSF-Obs / LightGBM, M100 FSF-0 / FSF-GB.</p>")
@@ -124,7 +124,6 @@ add("<h3>3.4 Probabilistic forecasts: 80% band (test)</h3>")
 add(table(["Method", "Coverage A2", "M100", "Frontier", "Width A2 (°C)", "M100", "Frontier", "Pinball vs clim.", "Winkler vs clim."], prob_rows, [27, 9, 7, 8, 10, 7, 8, 12, 12], cls="sym"))
 add("<p class=\"note\">Coverage = share of outcomes inside the band (target 0.80). Pinball and Winkler (interval) scores are geometric means over the three datasets relative to the climatology band; lower is better. "
     "PRA-FSF gives the sharpest well-calibrated band and the best scores; ACI (Gibbs &amp; Candès 2021, rolling 60-day pool) is the option when coverage must be guaranteed.</p>")
-add('<div class="fig2"><img src="file:///' + os.path.join(MO, "prob_fan.png").replace("\\", "/") + '"></div>')
 
 add("<h3>3.5 Grid search: how the best settings of our neural networks are found</h3>")
 add(table(["Step", "What the algorithm does", "Why"], [
@@ -142,8 +141,8 @@ add(table(["Winner on test (3 seeds)"] + list(GT.dataset[GT.dataset != "GEOMEAN"
           [["RMSE (°C), mean ± sd"] + [f"{r.test_rmse_mean:.3f} ± {r.test_rmse_sd:.3f}" for r in GT[GT.dataset != "GEOMEAN"].itertuples()] + [""],
            ["vs persistence"] + [f"{r.test_rel:.3f}" for r in GT[GT.dataset != "GEOMEAN"].itertuples()] + [f"<b>{GT.test_rel.iloc[-1]:.3f}</b>"]], [28, 18, 18, 18, 18], cls="sym"))
 add(table(["Simultaneous GPU jobs", "Time for all jobs", "Faster by", "GPU memory (ours)", "Winner found"], par_rows, [20, 20, 16, 20, 24], cls="sym"))
-add(f"<p class=\"note\">The top {n_tie} settings lie within 0.5% of the winner: a statistical tie, so the grid is fine enough and a finer grid would not change the answer. "
-    "The selected ANN beats persistence on M100 and Frontier but not on A2; RA-FSF (0.870) remains better than every grid point. Re-running the grid with Reynolds-type and airflow inputs gave no gain.</p>")
+add(f"<p class=\"note\">The top {n_tie} settings lie within 0.5% of the winner: effectively a statistical tie, which suggests that a finer grid is unlikely to change the conclusion. "
+    "The selected ANN beats persistence on M100 and Frontier but not on A2; RA-FSF (0.870) remains better than every grid point. Re-running the grid with Reynolds-type and airflow inputs did not give a gain.</p>")
 
 add("<h2>4. Candidate datasets (found, not yet downloaded)</h2>")
 add(table(["Dataset", "What it adds"], [
@@ -167,13 +166,17 @@ add("<p class=\"note\">Pod: 2 × 82 GB GPUs, 16 cores, 34 GB RAM; controller lim
     "Raising the limit to 4 runs would fit about 3 runs now but only 2 in the N250 phase. Remaining work about 15–20 days on 2 GPUs. \"Running X days\" in the monitor includes queue time.</p>")
 
 add("<h2>6. Issues and next steps</h2>")
-add(table(["Issue / next step", "Status", "What resolves it"], [
-    ["<b>Accuracy plateau on past data</b>", "Tuning, error feedback, ensembles and model selection all within ±1%", "Next-day set-points, load schedule or weather (NPCI data request)"],
-    ["<b>GPU access</b>", "H100 with Kubeflow and Spark box requests still open; the 22 Dec benchmarks stand", "Approval and a namespace or contact"],
-    ["<b>Zenodo DOI</b>", "Files prepared; repository public", "Link Zenodo to GitHub and make a release; DOI badge added afterwards"],
-    ["<b>Kube CFD queue</b>", "Only 2 runs at a time; limited by host RAM (34 GB), not GPU memory", "More host RAM on the pod, or max runs 3–4 for the smaller meshes"],
-    ["<b>Next modelling step</b>", "–", "Global RA-FSF across many racks (A2 3,312 nodes), then weather and job-queue inputs"],
+add(table(["Issue / next step", "Current status", "Suggested way forward"], [
+    ["<b>Accuracy plateau on past data</b>", "Tuning, error feedback, ensembles and model selection all within ±1%", "Access to next-day set-points, load schedule or weather data (NPCI data request), if possible"],
+    ["<b>GPU access</b>", "H100 with Kubeflow and Spark box requests still open; the 22 Dec benchmarks stand", "Kindly requesting approval and a namespace or contact person"],
+    ["<b>Zenodo DOI</b>", "Files prepared; repository public", "Link Zenodo to GitHub and create a release; the DOI badge will then be added"],
+    ["<b>Kube CFD queue</b>", "Only 2 runs at a time; limited by host RAM (34 GB), not GPU memory", "If possible, more host RAM on the pod; otherwise 3–4 runs at a time for the smaller meshes"],
+    ["<b>Next modelling step</b>", "–", "Planned: a global RA-FSF across many racks (A2, 3,312 nodes), followed by weather and job-queue inputs"],
 ], [26, 40, 34]))
+add("<p>Thank you for your time. I would be grateful for any feedback, and for guidance on the priorities for next week.</p>")
+
+add("<h2>Figure 1. Probabilistic forecasts (PRA-FSF 80% band), last 7 test days</h2>")
+add('<div class="fig2"><img src="file:///' + os.path.join(MO, "prob_fan.png").replace("\\", "/") + '"></div>')
 
 doc = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Weekly work report, 23 – 28 December 2026</title>"
        f"<style>{CSS}</style></head><body>{''.join(S)}</body></html>")
