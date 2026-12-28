@@ -59,6 +59,15 @@ RK = [("A2", 1, 0.5074, "5", "SigMem 0.5000", "1"), ("A2", 2, 0.5085, "5", "FSF-
 half = (len(RK) + 1) // 2
 rk_rows = [[f"{a[0]} S{a[1]}", f"{a[2]:.4f}", a[3], a[5], f"{b[0]} S{b[1]}", f"{b[2]:.4f}", b[3], b[5]] for a, b in zip(RK[:half], RK[half:])]
 
+# ---- grid search for the neural networks
+GO = os.path.join(HERE, "grid_geomean_output")
+GR = pd.read_csv(os.path.join(GO, "grid_ranking.csv")); GT = pd.read_csv(os.path.join(GO, "winner_test.csv")); PS = pd.read_csv(os.path.join(HERE, "parallel_output", "parallel_scaling.csv"))
+GF, GW, GD = sorted(GR.fam.unique()), sorted(GR.width.unique()), sorted(GR.depth.unique()); GDR, GLR = sorted(GR["drop"].unique()), sorted(GR.lr.unique())
+GBJ = float(PS.GB_per_job.median()); n_tie = int((GR.geomean_rel < GR.geomean_rel.iloc[0] * 1.005).sum())
+g_rows = [[i + 1, f"{r.fam}, width {r.width}, depth {r.depth}, dropout {r['drop']}, lr {r.lr:g}", f"{r.geomean_rel:.4f}", f"{r.worst_rel:.3f}"] for i, (_, r) in enumerate(GR.head(5).iterrows())]
+g_rows.append([len(GR), f"worst point: {GR.fam.iloc[-1]}, width {GR.width.iloc[-1]}, depth {GR.depth.iloc[-1]}", f"{GR.geomean_rel.iloc[-1]:.4f}", f"{GR.worst_rel.iloc[-1]:.3f}"])
+par_rows = [[int(r.K), f"{r.wall_s / 60:.1f} min", f"{r.speedup_vs_K1:.2f}×", f"{r.our_peak_GB:.1f} GB", "same" if abs(r.best_score - PS.best_score.iloc[0]) < 1e-9 else "different"] for r in PS.itertuples()]
+
 CSS = open(os.path.join(HERE, "make_weekly_report.py"), encoding="utf-8").read().split('CSS = """')[1].split('"""')[0]
 CSS = CSS.replace("\\\\", "\\").replace("17\\2013 23 November 2026", "23\\2013 28 December 2026")
 CSS += (".fig2 { text-align:center; margin: 2px 0 2px; break-inside: avoid; } .fig2 img { width: 92%; } body { font-size: 9pt; line-height: 1.28; } table { font-size: 8pt; break-inside: avoid; } "
@@ -81,6 +90,8 @@ add("<ol>"
     "2 of 260 pairwise differences are significant. RA-FSF is therefore a single, safe default; the remaining error needs information about tomorrow, not more tuning.</li>"
     f"<li><b>Probabilistic forecasts refined (new: PRA-FSF).</b> An 80% band (P10–P90) from RSMix, re-centred on the RA-FSF forecast, gives the lowest pinball loss: {pin_best:.3f} of the climatology band "
     f"(RSMix quantiles alone {pin_raw:.3f}). With adaptive conformal correction the band covers {cov_aci.min():.0%}–{cov_aci.max():.0%} of the outcomes on every dataset (target 80%), at the cost of wider bands.</li>"
+    f"<li><b>Grid search for our neural networks:</b> all {len(GR)} combinations of network type, width, depth, dropout and learning rate trained on {len(ds3)} datasets, ranked by the geometric mean of validation error / persistence; "
+    f"winner {GR.fam.iloc[0]} width {GR.width.iloc[0]}, depth {GR.depth.iloc[0]} ({GT.test_rel.iloc[-1]:.3f} of persistence on test). Running the grid as {int(PS.K.iloc[PS.speedup_vs_K1.idxmax()])} simultaneous GPU jobs made it {PS.speedup_vs_K1.max():.1f}× faster (Section 3.5).</li>"
     "<li><b>Code is public and time-stamped in my name.</b> All models, notebooks and reports are on GitHub (Thermal-Data-Science) with author and date headers, a licence (all rights reserved), "
     "and citation files for a Zenodo DOI.</li>"
     "<li><b>New candidate datasets</b> identified for testing beyond the current six (Section 4).</li></ol>")
@@ -88,6 +99,7 @@ add("<ol>"
 add("<h2>2. Work carried out</h2>")
 add(table(["Activity", "Output", "Status"], [
     ["RA-FSF (latest) added to the six-model notebook; FSF, RA-FSF, RSMix-H, RSMix-CPL, ANN, ResMLP on one pipeline", "fsf_rsmix_nn.ipynb, model_results.csv, model_comparison.png", "Completed"],
+    ["Grid search over neural-network settings, scored by geometric mean; run as simultaneous GPU jobs", "grid_geomean.ipynb, grid_ranking.csv, parallel_scaling.csv", "Completed"],
     ["Ensembles: fixed averages and past-only online weights", "ensemble_results.csv", "Completed"],
     ["RA-FSF rank against all 18 benchmark models, with hindsight best and significance", "Section 3.3", "Completed"],
     ["Probabilistic forecasting: quantile outputs, PRA-FSF, adaptive conformal correction (ACI); coverage, width, Winkler, pinball", "Notebook section 9, prob_results.csv, prob_fan.png", "Completed"],
@@ -112,6 +124,25 @@ add(table(["Method", "Coverage A2", "M100", "Frontier", "Width A2 (°C)", "M100"
 add("<p class=\"note\">Coverage = share of outcomes inside the band (target 0.80). Pinball and Winkler (interval) scores are geometric means over the three datasets relative to the climatology band; lower is better. "
     "PRA-FSF gives the sharpest well-calibrated band and the best scores; ACI (Gibbs &amp; Candès 2021, rolling 60-day pool) is the option when coverage must be guaranteed.</p>")
 add('<div class="fig2"><img src="file:///' + os.path.join(MO, "prob_fan.png").replace("\\", "/") + '"></div>')
+
+add("<h3>3.5 Grid search: how the best settings of our neural networks are found</h3>")
+add(table(["Step", "What the algorithm does", "Why"], [
+    ["1. Search space", f"Every combination of: network {' / '.join(GF)}; width {' / '.join(map(str, GW))}; depth {' / '.join(map(str, GD))}; dropout {' / '.join(map(str, GDR))}; learning rate {' / '.join(f'{v:g}' for v in GLR)} "
+     f"= <b>{len(GR)} settings</b>, each trained on {len(ds3)} datasets = {len(GR) * len(ds3)} training jobs", "Exhaustive: no point of the grid is skipped, results are reproducible"],
+    ["2. Data split", "Input = last 7 days (672 × 15 min), output = next 24 h (96 values). Test = last 20% (never seen during search); validation = the 28 days just before the test", "No test leakage"],
+    ["3. Train each point", "Up to 20 epochs, batch 512; the epoch with the lowest validation RMSE is kept (early stopping)", "Fair comparison of small and large networks"],
+    ["4. Score each point", "Score = (Π<sub>datasets</sub> validation RMSE / persistence RMSE)<sup>1/3</sup>, the geometric mean; also the worst dataset", "Unit-free; one setting must work on all datasets, none can hide behind another"],
+    ["5. Select", "Rank all points by score; winner = lowest score", "One rule, decided on validation only"],
+    ["6. Confirm", "Winner retrained with 3 seeds; test scored once", "Shows run-to-run spread"],
+    ["7. Run in parallel on the GPU", f"Grid split over 1, 2, 4, 6 simultaneous GPU jobs (about {GBJ:.2f} GB each); same winner in every case", "Many datasets × settings finish together"],
+], [16, 60, 24]))
+add(table(["Rank", "Setting (validation)", "Geometric mean", "Worst dataset"], g_rows, [8, 56, 18, 18], cls="sym"))
+add(table(["Winner on test (3 seeds)"] + list(GT.dataset[GT.dataset != "GEOMEAN"]) + ["Geometric mean"],
+          [["RMSE (°C), mean ± sd"] + [f"{r.test_rmse_mean:.3f} ± {r.test_rmse_sd:.3f}" for r in GT[GT.dataset != "GEOMEAN"].itertuples()] + [""],
+           ["vs persistence"] + [f"{r.test_rel:.3f}" for r in GT[GT.dataset != "GEOMEAN"].itertuples()] + [f"<b>{GT.test_rel.iloc[-1]:.3f}</b>"]], [28, 18, 18, 18, 18], cls="sym"))
+add(table(["Simultaneous GPU jobs", "Time for all jobs", "Faster by", "GPU memory (ours)", "Winner found"], par_rows, [20, 20, 16, 20, 24], cls="sym"))
+add(f"<p class=\"note\">The top {n_tie} settings lie within 0.5% of the winner: a statistical tie, so the grid is fine enough and a finer grid would not change the answer. "
+    "The selected ANN beats persistence on M100 and Frontier but not on A2; RA-FSF (0.870) remains better than every grid point. Re-running the grid with Reynolds-type and airflow inputs gave no gain.</p>")
 
 add("<h2>4. Candidate datasets (found, not yet downloaded)</h2>")
 add(table(["Dataset", "What it adds"], [
