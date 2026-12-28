@@ -175,8 +175,6 @@ add(table(["Issue / next step", "Current status", "Suggested way forward"], [
 ], [26, 40, 34]))
 add("<p>Thank you for your time. I would be grateful for any feedback, and for guidance on the priorities for next week.</p>")
 
-add("<h2>Figure 1. Probabilistic forecasts (PRA-FSF 80% band), last 7 test days</h2>")
-add('<div class="fig2"><img src="file:///' + os.path.join(MO, "prob_fan.png").replace("\\", "/") + '"></div>')
 
 doc = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Weekly work report, 23 – 28 December 2026</title>"
        f"<style>{CSS}</style></head><body>{''.join(S)}</body></html>")
