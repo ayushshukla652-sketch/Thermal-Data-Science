@@ -107,6 +107,7 @@ add(table(["Activity", "Output", "Status"], [
     ["Zenodo DOI for time-stamp proof (CITATION.cff, .zenodo.json prepared)", "Repository root", "Waiting: Zenodo link + GitHub release"],
     ["Weekly report of 22 Dec updated with RA-FSF results", "Weekly_Report_2026-12-22.pdf", "Completed"],
     ["Search for further data-centre thermal datasets", "Section 4", "Completed"],
+    ["CFD mesh study (swirl S 0.5 / 1.5 / 2, Re 1000) on the Kube GPU pod: status of all meshes, queue and run-slot limits", "Section 5", "Running"],
 ], [58, 30, 12]))
 
 add("<h2>3. Results " + Rt + "</h2>")
@@ -153,11 +154,24 @@ add(table(["Dataset", "What it adds"], [
     ["DC-HVAC-DT23, MIT AI Systems, F-Data (Fugaku), RICO", "HVAC digital-twin data, GPU-cluster telemetry, a further supercomputer"],
 ], [45, 55]))
 
-add("<h2>5. Issues and next steps</h2>")
+add("<h2>5. CFD mesh study on the Kube GPU pod (swirl cases, Re 1000)</h2>")
+add(table(["Case", "Mesh N", "Status (24 Dec, 20:23 UTC)", "Note"], [
+    ["Swirl S = 0.5", "200, 210", "Finished (t = 200)", "No vortex breakdown"],
+    ["Swirl S = 0.5", "220", "Running, 40.7%", "About 9 h left; compute so far about 13 h"],
+    ["Swirl S = 1.5", "200, 210", "Finished (t = 200)", "No vortex breakdown"],
+    ["Swirl S = 2", "200", "Finished (t = 200)", "Vortex breakdown observed"],
+    ["Swirl S = 2", "210", "Running, 31.9%", "About 40 h left; compute so far about 51 h"],
+    ["Swirl S = 1.5", "118 (gm)", "Next in queue", "Starts when a run slot frees"],
+], [16, 14, 28, 42]))
+add("<p class=\"note\">Pod: 2 × 82 GB GPUs, 16 cores, 34 GB RAM; controller limit 2 runs at a time (host RAM, not GPU, is the limit: N210 needs about 9.6 GB, N220 10.4 GB, N250 13.4 GB). "
+    "Raising the limit to 4 runs would fit about 3 runs now but only 2 in the N250 phase. Remaining work about 15–20 days on 2 GPUs. \"Running X days\" in the monitor includes queue time.</p>")
+
+add("<h2>6. Issues and next steps</h2>")
 add(table(["Issue / next step", "Status", "What resolves it"], [
     ["<b>Accuracy plateau on past data</b>", "Tuning, error feedback, ensembles and model selection all within ±1%", "Next-day set-points, load schedule or weather (NPCI data request)"],
     ["<b>GPU access</b>", "H100 with Kubeflow and Spark box requests still open; the 22 Dec benchmarks stand", "Approval and a namespace or contact"],
     ["<b>Zenodo DOI</b>", "Files prepared; repository public", "Link Zenodo to GitHub and make a release; DOI badge added afterwards"],
+    ["<b>Kube CFD queue</b>", "Only 2 runs at a time; limited by host RAM (34 GB), not GPU memory", "More host RAM on the pod, or max runs 3–4 for the smaller meshes"],
     ["<b>Next modelling step</b>", "–", "Global RA-FSF across many racks (A2 3,312 nodes), then weather and job-queue inputs"],
 ], [26, 40, 34]))
 
