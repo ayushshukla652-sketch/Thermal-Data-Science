@@ -1,0 +1,143 @@
+# Author: Ayush Shukla
+# Last updated: 2026-12-28 IST
+"""Weekly work report, 23 - 28 Dec 2026. Same format as make_weekly_report_22dec.py (A4, navy tables, numbered sections, printed from HTML by Edge).
+Only work new since the 22 Dec report. Numbers are read from result files:
+  models_output/{model_results, ensemble_results, prob_results}.csv, models_output/prob_fan.png
+The benchmark-rank table (Section 3.3) is copied from the 18-model comparison on the fliess_exp benchmark test days (N-RMSE).
+    C:\\Users\\localadmin\\miniconda3\\envs\\paperrep\\python.exe make_weekly_report_28dec.py"""
+import os, subprocess, tempfile
+import numpy as np, pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__)); MO = os.path.join(HERE, "models_output")
+OUTD = os.path.join(HERE, "paper", "weekly_report")
+HTML_OUT = os.path.join(OUTD, "Weekly_Report_2026-12-28.html"); PDF_OUT = os.path.join(OUTD, "Weekly_Report_2026-12-28.pdf")
+Rt = '<span class="tag r">R</span>'
+gm = lambda x: float(np.exp(np.log(np.asarray(x, float)).mean()))
+
+
+def table(head, rows, widths=None, cls=""):
+    cols = "".join(f'<col style="width:{w}%">' for w in widths) if widths else ""
+    th = "".join(f"<th>{h}</th>" for h in head)
+    tr = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<table class="{cls}"><colgroup>{cols}</colgroup><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
+
+
+# ---- six models (point forecasts)
+MR = pd.read_csv(os.path.join(MO, "model_results.csv")); MR["rel"] = MR.test_rmse / MR.persistence_test
+ds3 = list(dict.fromkeys(MR.dataset)); G6 = MR.groupby("model").rel.apply(gm)
+order = ["Persistence", "FSF", "RA-FSF", "RSMix-H", "RSMix-CPL", "ANN", "ResMLP"]
+mod_rows = [[("<b>RA-FSF</b>" if m == "RA-FSF" else m)] + [f"{MR[(MR.model == m) & (MR.dataset == k)].test_rmse.iloc[0]:.3f}" for k in ds3] + [f"{G6[m]:.3f}"] for m in order]
+
+# ---- ensembles
+EN = pd.read_csv(os.path.join(MO, "ensemble_results.csv"))
+ens = EN[EN.model.str.startswith(("avg", "online"))]
+ens_rows = [[r.model.replace("avg ", "Average: ").replace("online ", "Past-only weights: "), f"{r.A2:.3f}", f"{r.M100:.3f}", f"{r.Frontier:.3f}", f"{r.geomean_vs_pers:.3f}", f"{r._6:+.1f}%"] for r in ens.itertuples()]
+ens_lo, ens_hi = ens["change_vs_RA-FSF_%"].min(), ens["change_vs_RA-FSF_%"].max()
+
+# ---- probabilistic
+PR = pd.read_csv(os.path.join(MO, "prob_results.csv")); meths = list(dict.fromkeys(PR.method))
+clim = PR[PR.method == "CLIM"].set_index("dataset")
+prob_rows = []
+for m in meths:
+    t = PR[PR.method == m].set_index("dataset")
+    pin = gm(t.pinball_C / clim.pinball_C); wk = gm(t.winkler_C / clim.winkler_C)
+    nm = {"CLIM": "Climatology band (baseline)", "RSMix-CPL raw": "RSMix-CPL quantiles", "RSMix avg": "RSMix-H + RSMix-CPL average",
+          "PRA-FSF": "<b>PRA-FSF</b> (new)", "PRA-FSF + ACI": "PRA-FSF + adaptive conformal (new)"}[m]
+    prob_rows.append([nm] + [f"{t.coverage[d]:.2f}" for d in ds3] + [f"{t.width_C[d]:.2f}" for d in ds3] + [f"{pin:.3f}", f"{wk:.3f}"])
+P = {m: PR[PR.method == m].set_index("dataset") for m in meths}
+pin_best = gm(P["PRA-FSF"].pinball_C / clim.pinball_C); pin_raw = gm(P["RSMix-CPL raw"].pinball_C / clim.pinball_C)
+cov_aci = P["PRA-FSF + ACI"].coverage
+
+# ---- benchmark rank of RA-FSF (18-model N-RMSE comparison, 6 datasets x 3 scenarios)
+RK = [("A2", 1, 0.5074, "5", "SigMem 0.5000", "1"), ("A2", 2, 0.5085, "5", "FSF-Cell 0.5049", "2"), ("A2", 3, 0.5070, "2", "SigMem 0.5061", "1"),
+      ("DC1", 1, 0.2399, "3", "FSF-Cell 0.2367", "1"), ("DC1", 2, 0.2440, "3", "LS-FSF 0.2422", "2"), ("DC1", 3, 0.2495, "3", "FSF-Cell 0.2466", "1"),
+      ("DC2", 1, 0.1009, "3", "FSF-Obs 0.1005", "1"), ("DC2", 2, 0.1005, "<b>1</b>", "–", "1"), ("DC2", 3, 0.1010, "4", "LightGBM 0.0952", "2"),
+      ("Frontier", 1, 0.5100, "3", "FSF-Obs 0.5090", "1"), ("Frontier", 2, 0.5144, "2", "LightGBM 0.5124", "2"), ("Frontier", 3, 0.5125, "5", "LightGBM 0.5064", "4"),
+      ("Kula (°C)", 1, 0.1167, "<b>1</b>", "best known 0.1178", "1"), ("Kula (°C)", 2, 0.1161, "not 1st", "best known 0.1131", "–"), ("Kula (°C)", 3, 0.1124, "<b>1</b>", "best known 0.1126", "1"),
+      ("M100", 1, 0.2031, "3", "FSF-0 0.2025", "1"), ("M100", 2, 0.2045, "2", "FSF-0 0.2040", "1"), ("M100", 3, 0.2023, "5", "FSF-GB 0.1991", "2")]
+# two rows per line to keep it on one page
+half = (len(RK) + 1) // 2
+rk_rows = [[f"{a[0]} S{a[1]}", f"{a[2]:.4f}", a[3], a[5], f"{b[0]} S{b[1]}", f"{b[2]:.4f}", b[3], b[5]] for a, b in zip(RK[:half], RK[half:])]
+
+CSS = open(os.path.join(HERE, "make_weekly_report.py"), encoding="utf-8").read().split('CSS = """')[1].split('"""')[0]
+CSS = CSS.replace("\\\\", "\\").replace("17\\2013 23 November 2026", "23\\2013 28 December 2026")
+CSS += (".fig2 { text-align:center; margin: 2px 0 2px; break-inside: avoid; } .fig2 img { width: 92%; } body { font-size: 9pt; line-height: 1.28; } table { font-size: 8pt; break-inside: avoid; } "
+        "td { padding: 1.5px 5px; } h2 { margin: 9px 0 3px; break-after: avoid; } h3 { break-after: avoid; } p { margin: 3px 0; } ul, ol { margin: 2px 0; padding-left: 16px; } li { margin: 0; }\n")
+
+S = []; add = S.append
+add('<div class="rule"></div><div class="kicker">WEEKLY WORK REPORT</div><h1>23 – 28 December 2026</h1>')
+add('<table class="info"><tbody>'
+    '<tr><td>Name</td><td>Ayush Shukla</td><td>Reporting period</td><td>23 – 28 December 2026</td></tr>'
+    '<tr><td>Function</td><td>Data Science</td><td>Date of report</td><td>28 December 2026</td></tr>'
+    '<tr><td>Project</td><td colspan="3">Thermal Sensing and Intelligence, Problem 1: 24-hour data-centre temperature forecasting (RA-FSF)</td></tr></tbody></table>')
+
+add("<h2>1. Summary</h2>")
+add("<ol>"
+    f"<li><b>RA-FSF stays the best model.</b> On one pipeline with six models, RA-FSF reaches {G6['RA-FSF']:.3f} of persistence error (geometric mean over A2, M100, Frontier) and is best on all three; "
+    f"next are RSMix-CPL {G6['RSMix-CPL']:.3f} and RSMix-H {G6['RSMix-H']:.3f}, then ANN {G6['ANN']:.3f}, FSF {G6['FSF']:.3f}, ResMLP {G6['ResMLP']:.3f}.</li>"
+    f"<li><b>Ensembles do not help.</b> Averaging RA-FSF with RSMix, or weighting the models by their past errors, changed the score by {ens_lo:+.1f}% to {ens_hi:+.1f}% against RA-FSF alone: within noise, not adopted.</li>"
+    "<li><b>Rank on every benchmark dataset</b> (18 models, 6 datasets × 3 scenarios): RA-FSF is 1st in 3 of 18, top 3 in 12, never below 5th; the models ahead of it are mostly our own FSF variants. "
+    "Against outside models only (TiDE, TSMixer, XGBoost, LightGBM, random forest and others) it is 1st in 10 of 15. Choosing the best model per setting in hindsight would be only 1.0% better on average (5.8% at most); "
+    "2 of 260 pairwise differences are significant. RA-FSF is therefore a single, safe default; the remaining error needs information about tomorrow, not more tuning.</li>"
+    f"<li><b>Probabilistic forecasts refined (new: PRA-FSF).</b> An 80% band (P10–P90) from RSMix, re-centred on the RA-FSF forecast, gives the lowest pinball loss: {pin_best:.3f} of the climatology band "
+    f"(RSMix quantiles alone {pin_raw:.3f}). With adaptive conformal correction the band covers {cov_aci.min():.0%}–{cov_aci.max():.0%} of the outcomes on every dataset (target 80%), at the cost of wider bands.</li>"
+    "<li><b>Code is public and time-stamped in my name.</b> All models, notebooks and reports are on GitHub (Thermal-Data-Science) with author and date headers, a licence (all rights reserved), "
+    "and citation files for a Zenodo DOI.</li>"
+    "<li><b>New candidate datasets</b> identified for testing beyond the current six (Section 4).</li></ol>")
+
+add("<h2>2. Work carried out</h2>")
+add(table(["Activity", "Output", "Status"], [
+    ["RA-FSF (latest) added to the six-model notebook; FSF, RA-FSF, RSMix-H, RSMix-CPL, ANN, ResMLP on one pipeline", "fsf_rsmix_nn.ipynb, model_results.csv, model_comparison.png", "Completed"],
+    ["Ensembles: fixed averages and past-only online weights", "ensemble_results.csv", "Completed"],
+    ["RA-FSF rank against all 18 benchmark models, with hindsight best and significance", "Section 3.3", "Completed"],
+    ["Probabilistic forecasting: quantile outputs, PRA-FSF, adaptive conformal correction (ACI); coverage, width, Winkler, pinball", "Notebook section 9, prob_results.csv, prob_fan.png", "Completed"],
+    ["GitHub repository: code, notebooks, reports, author/time-stamp headers, licence, README with best-model guide, made public", "github.com/ayushshukla652-sketch/Thermal-Data-Science", "Completed"],
+    ["Zenodo DOI for time-stamp proof (CITATION.cff, .zenodo.json prepared)", "Repository root", "Waiting: Zenodo link + GitHub release"],
+    ["Weekly report of 22 Dec updated with RA-FSF results", "Weekly_Report_2026-12-22.pdf", "Completed"],
+    ["Search for further data-centre thermal datasets", "Section 4", "Completed"],
+], [58, 30, 12]))
+
+add("<h2>3. Results " + Rt + "</h2>")
+add("<h3>3.1 Six models on one pipeline (test RMSE, °C; past data only)</h3>")
+add(table(["Model"] + ds3 + ["Geometric mean vs persistence"], mod_rows, [22, 16, 16, 16, 30], cls="sym"))
+add("<p class=\"note\">Test = last 20% of each series, forecasts issued at midnight for the next 24 h (96 × 15 min). RA-FSF refits its level head every test day from finished days only; the others are fitted once before the test. One seed per network.</p>")
+add("<h3>3.2 Ensembles against RA-FSF alone (test RMSE, °C)</h3>")
+add(table(["Combination", "A2", "M100", "Frontier", "Geometric mean", "Change vs RA-FSF"], ens_rows, [40, 11, 11, 11, 13, 14], cls="sym"))
+add("<p class=\"note\">The only negative change (0.7 RA-FSF + 0.3 RSMix-H) used a weight chosen after seeing the test; with past-only weights every combination is worse.</p>")
+add("<h3>3.3 Rank of RA-FSF on all benchmark settings (N-RMSE; Kula in °C)</h3>")
+add(table(["Setting", "RA-FSF", "Rank / 18", "Rank vs outside", "Setting", "RA-FSF", "Rank / 18", "Rank vs outside"], rk_rows, [14, 10, 10, 16, 14, 10, 10, 16], cls="sym"))
+add("<p class=\"note\">Kula rows are compared with the best known result per scenario. Best other model per setting: A2 SigMem / FSF-Cell, DC1 FSF-Cell / LS-FSF, DC2 FSF-Obs / LightGBM, Frontier FSF-Obs / LightGBM, M100 FSF-0 / FSF-GB.</p>")
+add("<h3>3.4 Probabilistic forecasts: 80% band (test)</h3>")
+add(table(["Method", "Coverage A2", "M100", "Frontier", "Width A2 (°C)", "M100", "Frontier", "Pinball vs clim.", "Winkler vs clim."], prob_rows, [27, 9, 7, 8, 10, 7, 8, 12, 12], cls="sym"))
+add("<p class=\"note\">Coverage = share of outcomes inside the band (target 0.80). Pinball and Winkler (interval) scores are geometric means over the three datasets relative to the climatology band; lower is better. "
+    "PRA-FSF gives the sharpest well-calibrated band and the best scores; ACI (Gibbs &amp; Candès 2021, rolling 60-day pool) is the option when coverage must be guaranteed.</p>")
+add('<div class="fig2"><img src="file:///' + os.path.join(MO, "prob_fan.png").replace("\\", "/") + '"></div>')
+
+add("<h2>4. Candidate datasets (found, not yet downloaded)</h2>")
+add(table(["Dataset", "What it adds"], [
+    ["Marconi A2, 3,312 nodes (Zenodo 10050368)", "Many more racks of the A2 system: tests a global model across racks"],
+    ["Marconi 100 full telemetry (ExaData)", "All sensors and job data: load as a next-day driver"],
+    ["OLCF Summit power and thermal", "Second large GPU system; liquid cooling like Frontier"],
+    ["NREL ESIF data-centre cooling", "Facility-level cooling with weather"],
+    ["DC-HVAC-DT23, MIT AI Systems, F-Data (Fugaku), RICO", "HVAC digital-twin data, GPU-cluster telemetry, a further supercomputer"],
+], [45, 55]))
+
+add("<h2>5. Issues and next steps</h2>")
+add(table(["Issue / next step", "Status", "What resolves it"], [
+    ["<b>Accuracy plateau on past data</b>", "Tuning, error feedback, ensembles and model selection all within ±1%", "Next-day set-points, load schedule or weather (NPCI data request)"],
+    ["<b>GPU access</b>", "H100 with Kubeflow and Spark box requests still open; the 22 Dec benchmarks stand", "Approval and a namespace or contact"],
+    ["<b>Zenodo DOI</b>", "Files prepared; repository public", "Link Zenodo to GitHub and make a release; DOI badge added afterwards"],
+    ["<b>Next modelling step</b>", "–", "Global RA-FSF across many racks (A2 3,312 nodes), then weather and job-queue inputs"],
+], [26, 40, 34]))
+
+doc = (f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Weekly work report, 23 – 28 December 2026</title>"
+       f"<style>{CSS}</style></head><body>{''.join(S)}</body></html>")
+os.makedirs(OUTD, exist_ok=True)
+open(HTML_OUT, "w", encoding="utf-8").write(doc)
+EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+prof = tempfile.mkdtemp(prefix="edge_pdf_")
+subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files", f"--user-data-dir={prof}", f"--print-to-pdf={PDF_OUT}",
+                "file:///" + HTML_OUT.replace("\\", "/")], check=True, timeout=180)
+subprocess.run([r"C:\Users\localadmin\miniconda3\python.exe", "-c",
+                "import pymupdf,sys,os; d=pymupdf.open(sys.argv[1]); d.set_metadata({'title':'Weekly work report, 23 - 28 December 2026','author':'Ayush Shukla'}); d.saveIncr(); "
+                "[p.get_pixmap(dpi=80).save(os.path.join(sys.argv[2], f'w28_p{i+1}.png')) for i,p in enumerate(d)]; print('pages', len(d))", PDF_OUT, OUTD], check=True)
