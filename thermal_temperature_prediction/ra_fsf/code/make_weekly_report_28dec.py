@@ -124,6 +124,7 @@ add("<h3>3.4 Probabilistic forecasts: 80% band (test)</h3>")
 add(table(["Method", "Coverage A2", "M100", "Frontier", "Width A2 (°C)", "M100", "Frontier", "Pinball vs clim.", "Winkler vs clim."], prob_rows, [27, 9, 7, 8, 10, 7, 8, 12, 12], cls="sym"))
 add("<p class=\"note\">Coverage = share of outcomes inside the band (target 0.80). Pinball and Winkler (interval) scores are geometric means over the three datasets relative to the climatology band; lower is better. "
     "PRA-FSF gives the sharpest well-calibrated band and the best scores; ACI (Gibbs &amp; Candès 2021, rolling 60-day pool) is the option when coverage must be guaranteed.</p>")
+add('<div class="fig2"><img style="width:100%" src="file:///' + os.path.join(MO, "prob_strip.png").replace("\\", "/") + '"><div class="note">PRA-FSF band on the last 3 test days (each forecast issued at midnight for the next 24 h).</div></div>')
 
 add("<h3>3.5 Grid search: how the best settings of our neural networks are found</h3>")
 add(table(["Step", "What the algorithm does", "Why"], [
